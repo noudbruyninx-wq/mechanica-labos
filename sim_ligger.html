@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatie: steunreacties van een ligger</title>
+<meta name="claude:search" content="Simulatie voor een virtueel labo mechanica: een kist schuift over een ligger op een scharnier en een rol, twee krachtsensoren tonen de steunreacties. Met schuifregelaars voor plaats, last en lengte en een knop om de ligger vrij te maken. Bedoeld om naast een BookWidgets-werkblad te tonen.">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#000000;--mut:#4a4a4a;--acc:#087998;--fill:#dfe8ea;--line:#087998}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Verdana,Geneva,"DejaVu Sans",sans-serif}
+main{max-width:760px;margin:0 auto;padding:12px 14px 18px}
+h1{font-size:17px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--acc)}
+#scene{width:100%;height:270px;display:block;touch-action:none;cursor:grab}
+.sens{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.sens div{border:1px solid var(--line);padding:6px 10px;font-size:13px}
+.sens output{display:block;font:700 22px/1.2 Verdana,sans-serif;font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:4px}
+.ctl label{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5em;align-items:center;gap:10px;font-size:13px}
+.ctl output{font-variant-numeric:tabular-nums;text-align:right}
+input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
+.chk{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:40px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.note{font-size:12px;color:var(--mut);margin:6px 0 0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Simulatie: ligger AB met een last</h1>
+  <svg id="scene" role="img" aria-label="Ligger op een scharnier in A en een rol in B met een verschuifbare last"></svg>
+  <div class="sens">
+    <div>Krachtsensor in A<output id="oA">-</output></div>
+    <div>Krachtsensor in B<output id="oB">-</output></div>
+  </div>
+  <div class="ctl">
+    <label for="sx"><span>Plaats <i>x</i> van de last</span><input type="range" id="sx" min="0" max="6" step="0.1" value="1.5"><output id="ox"></output></label>
+    <label for="sF"><span>Last <i>F</i></span><input type="range" id="sF" min="1" max="10" step="0.5" value="4"><output id="oF"></output></label>
+    <label for="sL"><span>Lengte <i>L</i> van de ligger</span><input type="range" id="sL" min="2" max="8" step="0.5" value="6"><output id="oL"></output></label>
+  </div>
+  <div class="chk">
+    <label><input type="checkbox" id="cV"> Vrijmaken (reacties tekenen)</label>
+    <label><input type="checkbox" id="cG"> Grootte van de krachten</label>
+    <label><input type="checkbox" id="cD" checked> Afstanden</label>
+  </div>
+  <p class="note">Sleep de kist over de ligger of gebruik de schuifregelaars. Het eigen gewicht van de ligger verwaarlozen we.</p>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
+const NS = 'http://www.w3.org/2000/svg';
+const C = {ink: '#000000', acc: '#087998', mut: '#4a4a4a', fill: '#dfe8ea', bg: '#ffffff'};
+const S = {x: 1.5, F: 4, L: 6, cV: false, cG: false, cD: true};
+const reac = () => ({RA: S.F * (S.L - S.x) / S.L, RB: S.F * S.x / S.L});
+
+function el(tag, at, txt) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+function arrow(g, x1, y1, x2, y2, col, w = 2.4) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 10;
+  g.append(el('line', {x1, y1, x2: x2 - Math.cos(a) * h * .8, y2: y2 - Math.sin(a) * h * .8, stroke: col, 'stroke-width': w}));
+  g.append(el('path', {d: `M${x2},${y2} L${x2 - h * Math.cos(a - .4)},${y2 - h * Math.sin(a - .4)} L${x2 - h * Math.cos(a + .4)},${y2 - h * Math.sin(a + .4)}Z`, fill: col}));
+}
+function label(g, x, y, parts, col, anchor = 'middle', size = 14, bold = false) {
+  const t = el('text', {x, y, fill: col, 'font-size': size, 'text-anchor': anchor, 'font-family': 'Verdana,sans-serif', 'font-weight': bold ? 700 : 400});
+  for (const [s, sub] of parts) t.append(el('tspan', sub ? {'baseline-shift': 'sub', 'font-size': size * .72} : {'font-style': /^[FRxL]$/.test(s) ? 'italic' : 'normal'}, s));
+  g.append(t);
+}
+function ground(g, x1, x2, y) {
+  g.append(el('line', {x1, y1: y, x2, y2: y, stroke: C.ink, 'stroke-width': 1.6}));
+  for (let x = x1 + 4; x < x2; x += 8) g.append(el('line', {x1: x, y1: y, x2: x - 7, y2: y + 7, stroke: C.ink, 'stroke-width': 1}));
+}
+function draw() {
+  const sv = $('scene'), W = sv.clientWidth || 600, H = 270;
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = '';
+  const g = el('g', {}); sv.append(g);
+  const x0 = 46, x1 = W - 46, k = (x1 - x0) / S.L, by = 140, bt = 12, px = x0 + S.x * k;
+  const {RA, RB} = reac();
+  if (!S.cV) {
+    g.append(el('path', {d: `M${x0},${by + bt / 2} l-17,30 h34z`, fill: C.fill, stroke: C.ink, 'stroke-width': 1.6}));
+    g.append(el('circle', {cx: x0, cy: by + bt / 2, r: 4, fill: C.bg, stroke: C.ink, 'stroke-width': 1.4}));
+    ground(g, x0 - 26, x0 + 26, by + bt / 2 + 30);
+    g.append(el('path', {d: `M${x1},${by + bt / 2} l-15,22 h30z`, fill: C.fill, stroke: C.ink, 'stroke-width': 1.6}));
+    for (const dx of [-9, 0, 9]) g.append(el('circle', {cx: x1 + dx, cy: by + bt / 2 + 26, r: 4, fill: 'none', stroke: C.ink, 'stroke-width': 1.3}));
+    ground(g, x1 - 26, x1 + 26, by + bt / 2 + 30);
+  }
+  g.append(el('rect', {x: x0, y: by - bt / 2, width: x1 - x0, height: bt, fill: C.fill, stroke: C.ink, 'stroke-width': 1.6}));
+  label(g, x0 - 10, by + 5, [['A']], C.ink, 'end', 15, true); label(g, x1 + 10, by + 5, [['B']], C.ink, 'start', 15, true);
+  const cw = 46, ch = 34;
+  g.append(el('rect', {x: px - cw / 2, y: by - bt / 2 - ch, width: cw, height: ch, fill: C.bg, stroke: C.ink, 'stroke-width': 1.6}));
+  g.append(el('line', {x1: px - cw / 2, y1: by - bt / 2 - ch, x2: px + cw / 2, y2: by - bt / 2, stroke: C.mut, 'stroke-width': 1}));
+  g.append(el('line', {x1: px + cw / 2, y1: by - bt / 2 - ch, x2: px - cw / 2, y2: by - bt / 2, stroke: C.mut, 'stroke-width': 1}));
+  const top = by - bt / 2 - ch - 4, Lf = 62, right = px < W / 2;
+  arrow(g, px, top - Lf, px, top, C.ink, 2.6);
+  label(g, px + (right ? 8 : -8), top - Lf + 14, S.cG ? [['F'], [' = ' + fmt(S.F, 1) + ' kN']] : [['F']], C.ink, right ? 'start' : 'end');
+  if (S.cV) {
+    const sc = 100 / S.F, ya = by + bt / 2;
+    if (RA > 1e-6) arrow(g, x0, ya + RA * sc, x0, ya + 1, C.acc, 2.6);
+    if (RB > 1e-6) arrow(g, x1, ya + RB * sc, x1, ya + 1, C.acc, 2.6);
+    label(g, x0 + 8, ya + Math.max(RA * sc, 24) - 4, S.cG ? [['R'], ['A', 1], [' = ' + fmt(RA) + ' kN']] : [['R'], ['A', 1]], C.acc, 'start');
+    label(g, x1 - 8, ya + Math.max(RB * sc, 24) - 4, S.cG ? [['R'], ['B', 1], [' = ' + fmt(RB) + ' kN']] : [['R'], ['B', 1]], C.acc, 'end');
+  }
+  if (S.cD) {
+    const yy = 20;
+    if (S.x > 0.05) {
+      arrow(g, (x0 + px) / 2, yy, x0, yy, C.mut, 1.2); arrow(g, (x0 + px) / 2, yy, px, yy, C.mut, 1.2);
+      g.append(el('line', {x1: x0, y1: yy - 6, x2: x0, y2: by - bt / 2, stroke: C.mut, 'stroke-width': .8, 'stroke-dasharray': '3 3'}));
+      label(g, (x0 + px) / 2, yy - 6, [['x'], [' = ' + fmt(S.x, 1) + ' m']], C.mut, 'middle', 13);
+    }
+    const ly = H - 12;
+    arrow(g, (x0 + x1) / 2, ly, x0, ly, C.mut, 1.2); arrow(g, (x0 + x1) / 2, ly, x1, ly, C.mut, 1.2);
+    label(g, (x0 + x1) / 2, ly - 6, [['L'], [' = ' + fmt(S.L, 1) + ' m']], C.mut, 'middle', 13);
+  }
+  $('oA').textContent = fmt(RA) + ' kN'; $('oB').textContent = fmt(RB) + ' kN';
+  $('ox').textContent = fmt(S.x, 1) + ' m'; $('oF').textContent = fmt(S.F, 1) + ' kN'; $('oL').textContent = fmt(S.L, 1) + ' m';
+  try { window.claude?.hot?.snapshot(() => ({...S})); } catch (e) {}
+}
+function sync() { $('sx').max = S.L; $('sx').value = S.x; $('sF').value = S.F; $('sL').value = S.L; $('cV').checked = S.cV; $('cG').checked = S.cG; $('cD').checked = S.cD; }
+$('sx').addEventListener('input', e => { S.x = +e.target.value; draw(); });
+$('sF').addEventListener('input', e => { S.F = +e.target.value; draw(); });
+$('sL').addEventListener('input', e => { S.L = +e.target.value; S.x = Math.min(S.x, S.L); $('sx').max = S.L; $('sx').value = S.x; draw(); });
+for (const c of ['cV', 'cG', 'cD']) $(c).addEventListener('change', e => { S[c] = e.target.checked; draw(); });
+const sv = $('scene'); let drag = false;
+function pos(e) { const r = sv.getBoundingClientRect(), k = (r.width - 92) / S.L; S.x = Math.max(0, Math.min(S.L, Math.round(((e.clientX - r.left - 46) / k) * 10) / 10)); $('sx').value = S.x; draw(); }
+sv.addEventListener('pointerdown', e => { drag = true; sv.setPointerCapture(e.pointerId); pos(e); });
+sv.addEventListener('pointermove', e => { if (drag) pos(e); });
+sv.addEventListener('pointerup', () => { drag = false; });
+new ResizeObserver(draw).observe(sv);
+function start(d) { if (d && typeof d === 'object') for (const k in S) if (k in d) S[k] = d[k]; sync(); draw(); }
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

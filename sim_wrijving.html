@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatie: wanneer begint een blok te schuiven?</title>
+<meta name="claude:search" content="Simulatie voor een virtueel labo mechanica over wrijving: een blok wordt over een vloer geduwd of ligt op een hellend vlak, een sensor toont de wrijvingskracht en de grenswaarde en een grafiek tekent de wrijving in functie van de duwkracht. Bedoeld om naast een BookWidgets-werkblad te tonen.">
+<style>
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0f1719);--ink:light-dark(#000000,#e9f0f2);--mut:light-dark(#4a4a4a,#a9b8bc);--acc:light-dark(#087998,#5cc0dc);--fill:light-dark(#dfe8ea,#1b2a2e);--line:light-dark(#087998,#3d8da3);--ok:light-dark(#2e7d32,#7bc47f);--bad:light-dark(#c8102e,#ff7b8a);--warm:light-dark(#fdf0e6,#2c2119)}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Verdana,Geneva,"DejaVu Sans",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.2;margin:0}
+.v{font-style:italic}sub{font-size:.72em}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 18px}
+.btn{min-height:40px;padding:6px 12px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;font-weight:700}
+.sens.sens3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sim{border:1px solid var(--line);padding:14px}
+.sim h2{font-size:16px;margin-bottom:6px}
+.mode{display:flex;gap:0;margin-bottom:8px}
+.mode button{flex:1;min-height:44px;border:1px solid var(--acc);background:var(--bg);color:var(--acc);cursor:pointer;font-weight:700}
+.mode button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+#scene{width:100%;height:270px;display:block}
+.status{font-weight:700;min-height:1.6em;margin:2px 0 6px}
+.status.slide{color:var(--bad)}.status.near{color:#c26100}
+.sens{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.sens div{border:1px solid var(--line);padding:6px 10px;font-size:14px}
+.sens output{display:block;font:700 21px/1.2 Verdana,sans-serif;font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:8px}
+.ctl label{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.4em;align-items:center;gap:10px;font-size:14px}
+.ctl output{font-variant-numeric:tabular-nums;text-align:right}
+.ctl select{min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--bg);font-size:15px;grid-column:2/4}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.chk{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;font-size:14px;align-items:center}
+.chk label{display:flex;align-items:center;gap:8px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+#live{width:100%;height:190px;display:block;margin-top:6px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.hide{display:none!important}
+</style>
+<main class="wrap">
+<section class="sim" aria-label="Simulatie">
+  <h1 style="font-size:17px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--acc)">Simulatie: blok op een vloer of op een hellend vlak</h1>
+  <div class="mode" role="group" aria-label="Opstelling"><button id="mV" aria-pressed="true">Vlakke vloer</button><button id="mH" aria-pressed="false">Hellend vlak</button></div>
+  <svg id="scene" role="img" aria-label="Blok met de krachten die erop werken"></svg>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="sens sens3">
+    <div id="sens1">Duwkracht <i>F</i><output id="o1">-</output></div>
+    <div>Wrijvingskracht <i>F</i><sub>w</sub><output id="o2">-</output></div>
+    <div>Grenswaarde <i>F</i><sub>w,max</sub><output id="o3">-</output></div>
+  </div>
+  <div class="ctl">
+    <label for="sMat"><span>Materialen</span><select id="sMat"></select></label>
+    <label for="sm"><span>Massa <i>m</i></span><input type="range" id="sm" min="10" max="200" step="5" value="50"><output id="om"></output></label>
+    <label for="sF" id="rowF"><span>Duwkracht <i>F</i></span><input type="range" id="sF" min="0" max="350" step="1" value="0"><output id="oF"></output></label>
+    <label for="sa" id="rowA" class="hide"><span>Hellingshoek <i>α</i></span><input type="range" id="sa" min="0" max="50" step="0.5" value="10"><output id="oa"></output></label>
+  </div>
+  <div class="chk">
+    <label><input type="checkbox" id="cK" checked> Krachten</label>
+    <label><input type="checkbox" id="cG"> Grootte van de krachten</label>
+    <button class="btn ghost" id="bReset" style="min-height:40px;padding:6px 12px">Opnieuw</button>
+  </div>
+  <svg id="live" role="img" aria-label="Grafiek van de wrijvingskracht in functie van de duwkracht"></svg>
+  <p class="note" id="simnote">De grafiek tekent de wrijvingskracht terwijl je de duwkracht verandert. <i>g</i> = 9,81 m/s².</p>
+</section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
+const num = s => parseFloat(String(s || '').replace(',', '.').replace(/[^0-9.\-]/g, ''));
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+const NS = 'http://www.w3.org/2000/svg';
+const g0 = 9.81;
+const MAT = [['hout op hout', 0.5, 0.3], ['staal op staal', 0.15, 0.10], ['staal op brons', 0.19, 0.18], ['rubber op beton', 0.8, 0.6]];
+$('sMat').innerHTML = MAT.map((m, i) => `<option value="${i}">${m[0]}</option>`).join('');
+
+const S = {mode: 'V', mat: 0, m: 50, F: 0, a: 10, cK: true, cG: false, meas: [], ans: {}, txt: {}, quiz: {}, done: {}};
+let moving = false, v = 0, pos = 0, peak = null, trace = [], last = performance.now();
+
+
+const fs = () => MAT[S.mat][1], fd = () => MAT[S.mat][2];
+const FN = () => S.mode === 'V' ? S.m * g0 : S.m * g0 * Math.cos(S.a * Math.PI / 180);
+function friction() {
+  if (S.mode === 'V') return moving ? fd() * FN() : Math.min(S.F, fs() * FN());
+  const Gx = S.m * g0 * Math.sin(S.a * Math.PI / 180);
+  return moving ? fd() * FN() : Math.min(Gx, fs() * FN());
+}
+function fmax() { return Math.ceil(1.4 * fs() * S.m * g0 / 10) * 10; }
+
+/* ---------- tekening ---------- */
+function el(tag, at, txt) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+function arrow(g, x1, y1, x2, y2, col, w = 2.4) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 10;
+  if (Math.hypot(x2 - x1, y2 - y1) < 3) return;
+  g.append(el('line', {x1, y1, x2: x2 - Math.cos(a) * h * .8, y2: y2 - Math.sin(a) * h * .8, stroke: col, 'stroke-width': w}));
+  g.append(el('path', {d: `M${x2},${y2} L${x2 - h * Math.cos(a - .4)},${y2 - h * Math.sin(a - .4)} L${x2 - h * Math.cos(a + .4)},${y2 - h * Math.sin(a + .4)}Z`, fill: col}));
+}
+function label(g, x, y, parts, col, anchor = 'middle', size = 14) {
+  const t = el('text', {x, y, fill: col, 'font-size': size, 'text-anchor': anchor, 'font-family': 'Verdana,sans-serif'});
+  for (const [s, sub] of parts) t.append(el('tspan', sub ? {'baseline-shift': 'sub', 'font-size': size * .72} : {'font-style': /^[FRxLMfmgα]$/.test(s) ? 'italic' : 'normal'}, s));
+  g.append(t);
+}
+function draw() {
+  const sv = $('scene'), W = sv.clientWidth || 600, H = 270, ink = css('--ink'), acc = css('--acc'), mut = css('--mut'), fill = css('--fill');
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = '';
+  const G = S.m * g0, sc = 85 / G, Fw = friction(), Nn = FN();
+  const val = (n, x) => S.cG ? [[n[0]], ...(n[1] ? [[n[1], 1]] : []), [' = ' + fmt(x, 0) + ' N']] : [[n[0]], ...(n[1] ? [[n[1], 1]] : [])];
+  if (S.mode === 'V') {
+    const gy = 140, bw = 110, bh = 70, bx = W / 2 - bw / 2 + 20, by = gy - bh;
+    const g = el('g', {}); sv.append(g);
+    g.append(el('line', {x1: 0, y1: gy, x2: W, y2: gy, stroke: ink, 'stroke-width': 1.6}));
+    const off = ((pos * 60) % 16 + 16) % 16;
+    for (let x = -off; x < W + 16; x += 16) g.append(el('line', {x1: x, y1: gy, x2: x - 9, y2: gy + 9, stroke: mut, 'stroke-width': 1}));
+    g.append(el('rect', {x: bx, y: by, width: bw, height: bh, fill, stroke: ink, 'stroke-width': 1.6}));
+    label(g, bx + bw / 2, by + bh / 2 + 5, [[fmt(S.m, 0) + ' kg']], ink, 'middle', 13);
+    if (S.cK) {
+      const cx = bx + bw / 2;
+      arrow(g, cx, by + bh / 2 + 10, cx, by + bh / 2 + 10 + G * sc, ink); label(g, cx + 8, by + bh / 2 + 10 + G * sc - 4, val(['F', 'G'], G), ink, 'start');
+      arrow(g, cx - 30, gy + Nn * sc, cx - 30, gy, acc); label(g, cx - 38, gy + Nn * sc - 2, val(['F', 'N'], Nn), acc, 'end');
+      if (S.F > 0) { arrow(g, bx - 8 - S.F * sc, by + bh / 2, bx - 2, by + bh / 2, ink); label(g, bx - 10, by + bh / 2 - 10, val(['F', ''], S.F), ink, 'end'); }
+      if (Fw > 0.5) { arrow(g, bx + bw - 4, gy - 3, bx + bw - 4 - Fw * sc, gy - 3, acc); label(g, bx + bw + 8, gy + 20, val(['F', 'w'], Fw), acc, 'start'); }
+    }
+  } else {
+    const a = S.a * Math.PI / 180, x0 = 40, y0 = H - 30, Lp = Math.min(W - 80, 520, (y0 - 40) / Math.max(Math.sin(a), 0.01));
+    const g = el('g', {}); sv.append(g);
+    g.append(el('line', {x1: 10, y1: y0, x2: W - 10, y2: y0, stroke: ink, 'stroke-width': 1.6}));
+    for (let x = 14; x < W - 10; x += 14) g.append(el('line', {x1: x, y1: y0, x2: x - 8, y2: y0 + 8, stroke: mut, 'stroke-width': 1}));
+    const x1 = x0 + Lp * Math.cos(a), y1 = y0 - Lp * Math.sin(a);
+    g.append(el('path', {d: `M${x0},${y0} L${x1},${y1} L${x1},${y0}Z`, fill, stroke: ink, 'stroke-width': 1.6}));
+    g.append(el('path', {d: `M${x0 + 46},${y0} A46,46 0 0 0 ${x0 + 46 * Math.cos(a)},${y0 - 46 * Math.sin(a)}`, fill: 'none', stroke: ink}));
+    label(g, x0 + 54, y0 - 6, [['α'], [' = ' + fmt(S.a, 1) + '°']], ink, 'start', 13);
+    const s = Math.max(0.12, Math.min(0.78, 0.62 - pos * 0.25));
+    const px = x0 + Lp * s * Math.cos(a), py = y0 - Lp * s * Math.sin(a);
+    const bw = 70, bh = 44;
+    const gb = el('g', {transform: `translate(${px},${py}) rotate(${-S.a})`}); g.append(gb);
+    gb.append(el('rect', {x: -bw / 2, y: -bh, width: bw, height: bh, fill: css('--bg'), stroke: ink, 'stroke-width': 1.6}));
+    if (S.cK) {
+      const cx = px - Math.sin(a) * bh / 2, cy = py - Math.cos(a) * bh / 2, k2 = 70 / G;
+      arrow(g, cx, cy, cx, cy + G * k2, ink); label(g, cx + 8, cy + G * k2 + 4, val(['F', 'G'], G), ink, 'start');
+      const nx = -Math.sin(a), ny = -Math.cos(a);
+      arrow(g, px + 14 * Math.cos(a), py - 14 * Math.sin(a), px + 14 * Math.cos(a) + nx * Nn * k2, py - 14 * Math.sin(a) + ny * Nn * k2, acc);
+      label(g, px + 14 * Math.cos(a) + nx * Nn * k2 - 6, py - 14 * Math.sin(a) + ny * Nn * k2 - 4, val(['F', 'N'], Nn), acc, 'end');
+      if (Fw > 0.5) { const ux = Math.cos(a), uy = -Math.sin(a); arrow(g, px + 20 * ux, py + 20 * uy, px + (20 + Fw * k2) * ux, py + (20 + Fw * k2) * uy, acc); label(g, px + (24 + Fw * k2) * ux + 6, py + (24 + Fw * k2) * uy + 14, val(['F', 'w'], Fw), acc, 'start'); }
+    }
+  }
+  // status en sensoren
+  const st = $('status');
+  if (moving) { st.textContent = S.mode === 'V' ? 'Het blok schuift.' : 'Het blok glijdt naar beneden.'; st.className = 'status slide'; }
+  else {
+    const load = S.mode === 'V' ? S.F : S.m * g0 * Math.sin(S.a * Math.PI / 180);
+    if (load > 0.95 * fs() * FN()) { st.textContent = 'Het blok staat op het punt te schuiven.'; st.className = 'status near'; }
+    else { st.textContent = 'Het blok is in rust.'; st.className = 'status'; }
+  }
+  $('o1').textContent = S.mode === 'V' ? fmt(S.F, 0) + ' N' : fmt(S.m * g0 * Math.sin(S.a * Math.PI / 180), 0) + ' N';
+  $('o2').textContent = fmt(Fw, 1) + ' N';
+  $('o3').textContent = peak != null ? fmt(peak, 1) + ' N' : '-';
+  $('om').textContent = fmt(S.m, 0) + ' kg'; $('oF').textContent = fmt(S.F, 0) + ' N'; $('oa').textContent = fmt(S.a, 1) + '°';
+}
+function live() {
+  const c = $('live');
+  if (S.mode !== 'V') { c.innerHTML = ''; return; }
+  const W = c.clientWidth || 500, H = 190, ink = css('--ink'), acc = css('--acc'), mut = css('--mut');
+  c.setAttribute('viewBox', `0 0 ${W} ${H}`); c.innerHTML = '';
+  const g = el('g', {}); c.append(g);
+  const Fm = fmax(), l = 56, r = W - 14, t = 12, b = H - 34, X = x => l + x / Fm * (r - l), Y = y => b - y / Fm * (b - t) * 1.25;
+  g.append(el('line', {x1: l, y1: b, x2: r, y2: b, stroke: ink})); g.append(el('line', {x1: l, y1: b, x2: l, y2: t, stroke: ink}));
+  label(g, r, b + 28, [['duwkracht '], ['F'], [' (N)']], ink, 'end', 12);
+  label(g, l + 6, t + 10, [['wrijvingskracht '], ['F'], ['w', 1], [' (N)']], ink, 'start', 12);
+  const step = Fm > 600 ? 200 : Fm > 300 ? 100 : 50;
+  for (let x = 0; x <= Fm; x += step) { g.append(el('line', {x1: X(x), y1: b, x2: X(x), y2: b + 4, stroke: ink})); label(g, X(x), b + 15, [[fmt(x, 0)]], mut, 'middle', 11); }
+  for (let y = 0; y <= Fm * 0.8; y += step) { g.append(el('line', {x1: l - 4, y1: Y(y), x2: l, y2: Y(y), stroke: ink})); label(g, l - 7, Y(y) + 4, [[fmt(y, 0)]], mut, 'end', 11); }
+  if (trace.length > 1) g.append(el('polyline', {points: trace.map(p => X(p[0]) + ',' + Y(p[1])).join(' '), fill: 'none', stroke: acc, 'stroke-width': 2.4}));
+  if (trace.length) { const p = trace[trace.length - 1]; g.append(el('circle', {cx: X(p[0]), cy: Y(p[1]), r: 4.5, fill: ink})); }
+}
+
+/* ---------- simulatie ---------- */
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const N = FN();
+  if (S.mode === 'V') {
+    if (!moving && S.F > fs() * N + 1e-9) { moving = true; peak = fs() * N; trace.push([fs() * N, fs() * N], [S.F, fd() * N]); }
+    if (moving) {
+      const acc = (S.F - fd() * N) / S.m; v = Math.min(3, v + acc * dt);
+      if (v <= 0) { v = 0; if (S.F <= fd() * N) { moving = false; } }
+      pos += v * dt;
+    }
+  } else {
+    const Gx = S.m * g0 * Math.sin(S.a * Math.PI / 180);
+    if (!moving && Gx > fs() * N + 1e-9) { moving = true; peak = fs() * N; }
+    if (moving) {
+      const acc = (Gx - fd() * N) / S.m; v = Math.max(0, Math.min(2, v + acc * dt));
+      if (v <= 0 && Gx <= fd() * N) moving = false;
+      pos += v * dt * 0.5;
+      if (pos > 2) { pos = 0; }
+    } else if (pos > 0 && !moving) { /* blijft liggen */ }
+  }
+  draw();
+  requestAnimationFrame(tick);
+}
+function reset(keepTrace) { moving = false; v = 0; pos = 0; peak = null; S.F = 0; $('sF').value = 0; if (!keepTrace) trace = [[0, 0]]; live(); }
+function setRange() { $('sF').max = fmax(); }
+$('sF').addEventListener('input', e => { S.F = +e.target.value; trace.push([S.F, friction()]); if (trace.length > 600) trace.shift(); live(); });
+$('sm').addEventListener('input', e => { S.m = +e.target.value; setRange(); reset(); snap(); });
+$('sMat').addEventListener('change', e => { S.mat = +e.target.value; setRange(); reset(); snap(); });
+$('sa').addEventListener('input', e => { S.a = +e.target.value; if (moving && Math.tan(S.a * Math.PI / 180) <= fd()) { moving = false; v = 0; } if (!moving) peak = null; });
+$('bReset').addEventListener('click', () => { reset(); S.a = Math.min(S.a, 10); $('sa').value = S.a; });
+$('cK').addEventListener('change', e => { S.cK = e.target.checked; });
+$('cG').addEventListener('change', e => { S.cG = e.target.checked; });
+function setMode(m) {
+  S.mode = m; $('mV').setAttribute('aria-pressed', m === 'V'); $('mH').setAttribute('aria-pressed', m === 'H');
+  $('rowF').classList.toggle('hide', m !== 'V'); $('rowA').classList.toggle('hide', m !== 'H');
+  $('live').classList.toggle('hide', m !== 'V');
+  $('sens1').innerHTML = m === 'V' ? 'Duwkracht <i>F</i><output id="o1">-</output>' : 'Gewichtscomponent <i>F</i><sub>G,x</sub><output id="o1">-</output>';
+  $('simnote').innerHTML = m === 'V' ? 'De grafiek tekent de wrijvingskracht terwijl je de duwkracht verandert. <i>g</i> = 9,81 m/s².' : 'Kantel het vlak langzaam. <i>F</i><sub>G,x</sub> is de component van het gewicht langs de helling.';
+  reset(); S.a = 10; $('sa').value = 10;
+}
+$('mV').addEventListener('click', () => { setMode('V'); snap(); });
+$('mH').addEventListener('click', () => { setMode('H'); snap(); });
+
+
+function snap() { try { window.claude?.hot?.snapshot(() => ({mode: S.mode, mat: S.mat, m: S.m, a: S.a, cK: S.cK, cG: S.cG})); } catch (e) {} }
+function start(d) {
+  if (d && typeof d === 'object') for (const k of ['mat', 'm', 'a', 'cK', 'cG']) if (k in d) S[k] = d[k];
+  $('sMat').value = S.mat; $('sm').value = S.m; $('cK').checked = S.cK; $('cG').checked = S.cG;
+  setRange(); setMode(d && d.mode === 'H' ? 'H' : 'V');
+  new ResizeObserver(() => live()).observe($('scene'));
+  requestAnimationFrame(t => { last = t; tick(t); });
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
