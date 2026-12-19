@@ -16,6 +16,8 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+.kicker{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--acc);text-transform:uppercase}
+h1 .sub{font-size:13px;font-weight:400;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -48,7 +50,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 </style>
 <main class="wrap">
 <section class="sim" aria-label="Simulatie">
-  <h1 style="font-size:17px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--acc)">Simulatie: blok op een vloer of op een hellend vlak</h1>
+  <p class="kicker">Mechanica · H5 Evenwicht van lichamen</p>
+  <h1 style="font-size:18px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--acc)">Deel 8 · Evenwicht met wrijving <span class="sub">simulatie blok op een vloer of helling</span></h1>
   <div class="mode" role="group" aria-label="Opstelling"><button id="mV" aria-pressed="true">Vlakke vloer</button><button id="mH" aria-pressed="false">Hellend vlak</button></div>
   <svg id="scene" role="img" aria-label="Blok met de krachten die erop werken"></svg>
   <div class="status" id="status" aria-live="polite"></div>
@@ -66,10 +69,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
   <div class="chk">
     <label><input type="checkbox" id="cK" checked> Krachten</label>
     <label><input type="checkbox" id="cG"> Grootte van de krachten</label>
+    <label id="rowX" class="hide"><input type="checkbox" id="cX" checked> Assen en ontbinding</label>
     <button class="btn ghost" id="bReset" style="min-height:40px;padding:6px 12px">Opnieuw</button>
   </div>
   <svg id="live" role="img" aria-label="Grafiek van de wrijvingskracht in functie van de duwkracht"></svg>
-  <p class="note" id="simnote">De grafiek tekent de wrijvingskracht terwijl je de duwkracht verandert. <i>g</i> = 9,81 m/s².</p>
+  <p class="note" id="simnote"><i>g</i> = 9,81 m/s².</p>
 </section>
 </main>
 <script>
@@ -83,7 +87,7 @@ const g0 = 9.81;
 const MAT = [['hout op hout', 0.5, 0.3], ['staal op staal', 0.15, 0.10], ['staal op brons', 0.19, 0.18], ['rubber op beton', 0.8, 0.6]];
 $('sMat').innerHTML = MAT.map((m, i) => `<option value="${i}">${m[0]}</option>`).join('');
 
-const S = {mode: 'V', mat: 0, m: 50, F: 0, a: 10, cK: true, cG: false, meas: [], ans: {}, txt: {}, quiz: {}, done: {}};
+const S = {mode: 'V', mat: 0, m: 50, F: 0, a: 10, cK: true, cG: false, cX: true, meas: [], ans: {}, txt: {}, quiz: {}, done: {}};
 let moving = false, v = 0, pos = 0, peak = null, trace = [], last = performance.now();
 
 
@@ -145,7 +149,30 @@ function draw() {
     gb.append(el('rect', {x: -bw / 2, y: -bh, width: bw, height: bh, fill: css('--bg'), stroke: ink, 'stroke-width': 1.6}));
     if (S.cK) {
       const cx = px - Math.sin(a) * bh / 2, cy = py - Math.cos(a) * bh / 2, k2 = 70 / G;
-      arrow(g, cx, cy, cx, cy + G * k2, ink); label(g, cx + 8, cy + G * k2 + 4, val(['F', 'G'], G), ink, 'start');
+      const ux = Math.cos(a), uy = -Math.sin(a), nx0 = -Math.sin(a), ny0 = -Math.cos(a);
+      if (S.cX) {
+        // assen die meedraaien met de helling: x langs de helling (omhoog), y loodrecht erop
+        const ax = el('g', {}); g.append(ax);
+        ax.append(el('line', {x1: cx - 95 * ux, y1: cy - 95 * uy, x2: cx + 95 * ux, y2: cy + 95 * uy, stroke: mut, 'stroke-width': 1, 'stroke-dasharray': '5 4'}));
+        ax.append(el('line', {x1: cx - 80 * nx0, y1: cy - 80 * ny0, x2: cx + 80 * nx0, y2: cy + 80 * ny0, stroke: mut, 'stroke-width': 1, 'stroke-dasharray': '5 4'}));
+        arrow(ax, cx + 80 * ux, cy + 80 * uy, cx + 100 * ux, cy + 100 * uy, mut, 1.2);
+        arrow(ax, cx + 64 * nx0, cy + 64 * ny0, cx + 84 * nx0, cy + 84 * ny0, mut, 1.2);
+        label(ax, cx + 110 * ux, cy + 110 * uy + 5, [['x']], mut, 'middle', 14);
+        label(ax, cx + 95 * nx0, cy + 95 * ny0 + 5, [['y']], mut, 'middle', 14);
+        // ontbinding van het gewicht: F_G,x langs de helling (naar beneden), F_G,y loodrecht op de helling
+        const Gx = G * Math.sin(a), Gy = G * Math.cos(a);
+        const ex = cx - ux * Gx * k2, ey = cy - uy * Gx * k2, fx = cx - nx0 * Gy * k2, fy = cy - ny0 * Gy * k2;
+        ax.append(el('line', {x1: ex, y1: ey, x2: cx, y2: cy + G * k2, stroke: mut, 'stroke-width': 1, 'stroke-dasharray': '3 3'}));
+        ax.append(el('line', {x1: fx, y1: fy, x2: cx, y2: cy + G * k2, stroke: mut, 'stroke-width': 1, 'stroke-dasharray': '3 3'}));
+        if (Gx * k2 > 6) { arrow(ax, cx, cy, ex, ey, '#4a4a4a', 2); label(ax, ex - 14 * ux + 6 * nx0, ey - 14 * uy + 6 * ny0 + 4, val(['F', 'G,x'], Gx), '#4a4a4a', 'end', 13); }
+        arrow(ax, cx, cy, fx, fy, '#4a4a4a', 2); label(ax, fx + 10, fy + 16, val(['F', 'G,y'], Gy), '#4a4a4a', 'start', 13);
+        if (S.a >= 4) {      // hoek α tussen F_G en F_G,y
+          const r = 44, a1 = Math.PI / 2, a2 = Math.PI / 2 - a;
+          ax.append(el('path', {d: `M${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)} A${r},${r} 0 0 0 ${cx + r * Math.cos(a2)},${cy + r * Math.sin(a2)}`, fill: 'none', stroke: ink}));
+          label(ax, cx + (r + 10) * Math.cos((a1 + a2) / 2), cy + (r + 10) * Math.sin((a1 + a2) / 2) + 4, [['α']], ink, 'middle', 12);
+        }
+      }
+      arrow(g, cx, cy, cx, cy + G * k2, ink); label(g, S.cX ? cx - 8 : cx + 8, cy + G * k2 + 4, val(['F', 'G'], G), ink, S.cX ? 'end' : 'start');
       const nx = -Math.sin(a), ny = -Math.cos(a);
       arrow(g, px + 14 * Math.cos(a), py - 14 * Math.sin(a), px + 14 * Math.cos(a) + nx * Nn * k2, py - 14 * Math.sin(a) + ny * Nn * k2, acc);
       label(g, px + 14 * Math.cos(a) + nx * Nn * k2 - 6, py - 14 * Math.sin(a) + ny * Nn * k2 - 4, val(['F', 'N'], Nn), acc, 'end');
@@ -215,12 +242,13 @@ $('sa').addEventListener('input', e => { S.a = +e.target.value; if (moving && Ma
 $('bReset').addEventListener('click', () => { reset(); S.a = Math.min(S.a, 10); $('sa').value = S.a; });
 $('cK').addEventListener('change', e => { S.cK = e.target.checked; });
 $('cG').addEventListener('change', e => { S.cG = e.target.checked; });
+$('cX').addEventListener('change', e => { S.cX = e.target.checked; });
 function setMode(m) {
   S.mode = m; $('mV').setAttribute('aria-pressed', m === 'V'); $('mH').setAttribute('aria-pressed', m === 'H');
-  $('rowF').classList.toggle('hide', m !== 'V'); $('rowA').classList.toggle('hide', m !== 'H');
+  $('rowF').classList.toggle('hide', m !== 'V'); $('rowA').classList.toggle('hide', m !== 'H'); $('rowX').classList.toggle('hide', m !== 'H');
   $('live').classList.toggle('hide', m !== 'V');
   $('sens1').innerHTML = m === 'V' ? 'Duwkracht <i>F</i><output id="o1">-</output>' : 'Gewichtscomponent <i>F</i><sub>G,x</sub><output id="o1">-</output>';
-  $('simnote').innerHTML = m === 'V' ? 'De grafiek tekent de wrijvingskracht terwijl je de duwkracht verandert. <i>g</i> = 9,81 m/s².' : 'Kantel het vlak langzaam. <i>F</i><sub>G,x</sub> is de component van het gewicht langs de helling.';
+  $('simnote').innerHTML = m === 'V' ? '<i>g</i> = 9,81 m/s².' : '<i>F</i><sub>G,x</sub>: gewicht langs de helling.';
   reset(); S.a = 10; $('sa').value = 10;
 }
 $('mV').addEventListener('click', () => { setMode('V'); snap(); });
@@ -229,7 +257,7 @@ $('mH').addEventListener('click', () => { setMode('H'); snap(); });
 
 function snap() { try { window.claude?.hot?.snapshot(() => ({mode: S.mode, mat: S.mat, m: S.m, a: S.a, cK: S.cK, cG: S.cG})); } catch (e) {} }
 function start(d) {
-  if (d && typeof d === 'object') for (const k of ['mat', 'm', 'a', 'cK', 'cG']) if (k in d) S[k] = d[k];
+  if (d && typeof d === 'object') for (const k of ['mat', 'm', 'a', 'cK', 'cG', 'cX']) if (k in d) S[k] = d[k];
   $('sMat').value = S.mat; $('sm').value = S.m; $('cK').checked = S.cK; $('cG').checked = S.cG;
   setRange(); setMode(d && d.mode === 'H' ? 'H' : 'V');
   new ResizeObserver(() => live()).observe($('scene'));

@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M_H5 Evenwicht van lichamen - 11 Oefeningen - simulatie stap voor stap B4 C3 C4 D2</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#000;--mut:#4a4a4a;--acc:#087998;--fill:#dfe8ea;--line:#087998;--vrij:#b45309}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Verdana,Geneva,"DejaVu Sans",sans-serif}
+main{max-width:1060px;margin:0 auto;padding:12px 14px 18px}
+.kicker{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--acc);text-transform:uppercase}
+h1{font-size:18px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--acc)}
+h1 .sub{font-size:13px;font-weight:400;color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--acc);background:#fff;cursor:pointer;min-height:38px}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff;font-weight:700}
+.tabs .tt{font-weight:400;font-size:12px}
+#kop{font-weight:700;font-size:15px;margin:0 0 4px}
+.chip{font-size:11px;padding:1px 6px;border:1.5px solid;margin-left:6px;vertical-align:2px}
+.mut{color:var(--mut);font-weight:400;font-size:12.5px}
+#gg{font-size:13px;margin:0 0 8px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,1fr);gap:12px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}}
+.figbox{border:1px solid #c9d6da;position:relative}
+#fig{width:100%;height:400px;display:block}
+#d3{width:100%;height:430px;display:block;touch-action:none;cursor:grab}
+.view{position:absolute;right:6px;top:6px;display:flex;gap:4px}
+.view button{font:inherit;font-size:12px;padding:4px 8px;border:1px solid #9bb7bf;background:#fff;cursor:pointer}
+.badge{position:absolute;left:8px;top:6px;font-size:11.5px;color:var(--vrij);font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.dots button{width:34px;height:34px;border:1px solid var(--acc);background:#fff;font:inherit;cursor:pointer}
+.dots button[aria-current=true]{background:var(--acc);color:#fff;font-weight:700}
+.stap{border:1px solid var(--line);padding:8px 10px}
+#stitel{font-weight:700;margin:0 0 6px}
+.vraag{background:#f3f8f9;border-left:4px solid var(--acc);padding:6px 8px;margin:0 0 6px;font-size:13px}
+.vraag button{font:inherit;font-size:12.5px;margin-top:4px;padding:3px 10px;border:1px solid var(--acc);background:#fff;cursor:pointer}
+#va{margin-top:4px;font-weight:700}
+#eq{font-size:13.5px;line-height:1.9}
+#eq div{margin:2px 0}
+#eq details{margin:3px 6px 3px 0;font-size:12.5px;line-height:1.55}
+#eq details:not([open]){display:inline-block}
+#eq summary{cursor:pointer;color:#4a4a4a;font-size:11.5px;padding:1px 8px;border:1px solid #c9d0d2;border-radius:10px;background:#f6f7f7;list-style:none;display:inline-block}
+#eq summary::-webkit-details-marker{display:none}
+#eq summary::before{content:'+ '}
+#eq details[open]>summary::before{content:'− '}
+#eq .fo summary{background:#eceeef;border-color:#b8bfc1}
+#eq .fo.wi summary{background:#e3f0f3;border-color:#9fc6d1}
+#eq details[open]{display:block}
+#eq .fo[open]{background:#eceeef;border-left:4px solid #8c8c8c;padding:3px 9px 5px;font-size:13.5px;line-height:1.7}
+#eq .fo.wi[open]{background:#e3f0f3;border-left-color:var(--acc)}
+#eq .fo[open]>summary{border:0;background:none;padding:0}
+#eq .ul[open]{color:#333;border-left:3px solid #d6dcde;padding:2px 8px}
+#eq .ul[open]>summary{border:0;background:none;padding:0}
+#eq .ul ul{margin:2px 0 0;padding-left:18px}
+#alles{font:inherit;font-size:11.5px;padding:2px 9px;border:1px solid var(--acc);background:#fff;cursor:pointer;float:right;margin-top:-2px}
+#eq .in{padding-left:12px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.2}
+.fr>span:first-child{border-bottom:1px solid #000;padding:0 3px}
+.fr>span:last-child{padding:0 3px}
+.nav{display:flex;gap:6px;margin-top:8px}
+.nav button{font:inherit;font-size:13px;padding:6px 14px;border:1px solid var(--acc);background:#fff;cursor:pointer;min-height:36px}
+.nav button#volgende{background:var(--acc);color:#fff;font-weight:700}
+.nav button:disabled{opacity:.35;cursor:default}
+#prob label,#par label{display:grid;grid-template-columns:3.4em minmax(0,1fr) 5.6em;align-items:center;gap:8px;font-size:13px}
+#prob output,#par output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;margin:8px 0 4px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.chk button{font:inherit;font-size:12.5px;padding:3px 10px;border:1px solid var(--acc);background:#fff;cursor:pointer}
+.note{font-size:12px;color:var(--mut);margin:8px 0 0}
+sub{font-size:75%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Mechanica · H5 Evenwicht van lichamen</p>
+  <h1>Deel 11 · Oefeningen <span class="sub">stap voor stap: B4, C3, C4, D2</span></h1>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Oefening"></div>
+  <p id="kop"></p>
+  <p id="gg"></p>
+  <div class="wrap">
+    <div>
+      <div class="figbox" id="svgbox"><svg id="fig" role="img" aria-label="Figuur van de oefening"></svg><span class="badge" id="ander" hidden>andere getallen dan in de cursus</span></div>
+      <div class="figbox" id="d3box" hidden><canvas id="d3" role="img" aria-label="Figuur in 3D"></canvas>
+        <div class="view"><button id="c3d">3D</button><button id="cxy">xy-vlak</button><button id="cxz">xz-vlak</button></div></div>
+      <div class="chk"><label><input type="checkbox" id="cAnder"> Andere getallen</label><button id="reset">Getallen van de cursus</button></div>
+      <div id="par" hidden></div>
+    </div>
+    <div>
+      <div class="dots" id="dots" aria-label="Stappen"></div>
+      <div class="stap">
+        <button id="alles" hidden></button><p id="stitel"></p>
+        <div class="vraag" id="vraag"><span id="vq"></span><br><button id="toon">Toon</button><div id="va"></div></div>
+        <div id="eq" aria-live="polite"></div>
+        <div id="prob"></div>
+        <div class="nav"><button id="vorige">Vorige</button><button id="volgende">Volgende stap</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Klik + open voor de formule uit het formularium (grijs), de regel uit de wiskunde (blauw) of uitleg bij een tussenstap. Wat in de formule staat, licht op in de figuur.</p>
+</main>
+<script>
+"use strict";
+// ======================================================================= kleuren (huisstijl)
+const ACC = '#087998', INK = '#000000';
+const C = {
+  body: [206, 229, 238],   // het lichaam: lichtblauw
+  staal: [205, 211, 216],  // vaste stalen delen
+  grond: [222, 219, 210],  // vaste wereld (grond, muur, plafond): beige, gearceerd
+  donker: [120, 124, 128],
+  kogel: [228, 232, 236]
+};
+// ======================================================================= vectoren
+const V = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+};
+function rotM(ax, ay, az) {           // R = Rz * Ry * Rx
+  const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay), cz = Math.cos(az), sz = Math.sin(az);
+  return [[cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx],
+          [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx],
+          [-sy, cy * sx, cy * cx]];
+}
+const mv = (m, p) => [m[0][0] * p[0] + m[0][1] * p[1] + m[0][2] * p[2], m[1][0] * p[0] + m[1][1] * p[1] + m[1][2] * p[2], m[2][0] * p[0] + m[2][1] * p[1] + m[2][2] * p[2]];
+
+// ======================================================================= primitieven (vlakken tegen de klok in, van buiten gezien)
+function F(pts, c, o) { return Object.assign({ p: pts, c: c, edge: true, hatch: false }, o || {}); }
+function box(x0, x1, y0, y1, z0, z1, c, o) {
+  const P = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+  const f = [[4, 5, 6, 7], [1, 0, 3, 2], [0, 4, 7, 3], [5, 1, 2, 6], [3, 7, 6, 2], [0, 1, 5, 4]];
+  return f.map(q => F(q.map(i => P[i]), c, o));
+}
+// punt op een cirkel rond een as door c (axis 'x','y','z'), hoek t, straal r, positie a langs de as
+function ring(axis, c, r, t, a) {
+  const u = r * Math.cos(t), v = r * Math.sin(t);
+  if (axis === 'x') return [c[0] + a, c[1] + u, c[2] + v];
+  if (axis === 'y') return [c[0] + v, c[1] + a, c[2] + u];
+  return [c[0] + u, c[1] + v, c[2] + a];
+}
+function cyl(axis, c, r, a0, a1, col, o, n) {
+  n = n || 28; const out = [];
+  for (let i = 0; i < n; i++) {
+    const t0 = 2 * Math.PI * i / n, t1 = 2 * Math.PI * (i + 1) / n;
+    out.push(F([ring(axis, c, r, t0, a0), ring(axis, c, r, t1, a0), ring(axis, c, r, t1, a1), ring(axis, c, r, t0, a1)], col, Object.assign({ edge: false, smooth: true }, o)));
+  }
+  const top = [], bot = [];
+  for (let i = 0; i < n; i++) { top.push(ring(axis, c, r, 2 * Math.PI * i / n, a1)); bot.push(ring(axis, c, r, -2 * Math.PI * i / n, a0)); }
+  out.push(F(top, col, o), F(bot, col, o));
+  return out;
+}
+// ring met gat (lagerring, sluitring): straal r1 (binnen) tot r2 (buiten)
+function annulus(axis, c, r1, r2, a0, a1, col, o, n) {
+  n = n || 32; const out = [];
+  for (let i = 0; i < n; i++) {
+    const t0 = 2 * Math.PI * i / n, t1 = 2 * Math.PI * (i + 1) / n;
+    out.push(F([ring(axis, c, r2, t0, a0), ring(axis, c, r2, t1, a0), ring(axis, c, r2, t1, a1), ring(axis, c, r2, t0, a1)], col, Object.assign({ edge: false, smooth: true }, o)));
+    out.push(F([ring(axis, c, r1, t1, a0), ring(axis, c, r1, t0, a0), ring(axis, c, r1, t0, a1), ring(axis, c, r1, t1, a1)], col, Object.assign({ edge: false, smooth: true }, o)));
+    out.push(F([ring(axis, c, r1, t0, a1), ring(axis, c, r2, t0, a1), ring(axis, c, r2, t1, a1), ring(axis, c, r1, t1, a1)], col, Object.assign({ edge: false }, o)));
+    out.push(F([ring(axis, c, r1, t1, a0), ring(axis, c, r2, t1, a0), ring(axis, c, r2, t0, a0), ring(axis, c, r1, t0, a0)], col, Object.assign({ edge: false }, o)));
+  }
+  return out;
+}
+function sphere(c, r, col, o, nu, nv) {
+  nu = nu || 18; nv = nv || 10; const out = [];
+  const pt = (i, j) => { const th = Math.PI * j / nv, ph = 2 * Math.PI * i / nu; return [c[0] + r * Math.sin(th) * Math.cos(ph), c[1] + r * Math.cos(th), c[2] + r * Math.sin(th) * Math.sin(ph)]; };
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)];
+    out.push(F(j === 0 ? [q[0], q[2], q[3]] : j === nv - 1 ? [q[0], q[1], q[2]] : q, col, Object.assign({ edge: false, smooth: true }, o)));
+  }
+  return out.map(f => { f.p.reverse(); return f; });
+}
+// torus (schakel, oog): middelpunt c, as 'x'|'y'|'z', grote straal R, buisstraal r; sx rekt de schakel uit
+function torus(c, axis, R, r, col, o, sx) {
+  const nu = 18, nv = 8, out = [];
+  sx = sx || 1;
+  const pt = (i, j) => {
+    const u = 2 * Math.PI * i / nu, v = 2 * Math.PI * j / nv;
+    let a = (R + r * Math.cos(v)) * Math.cos(u) * sx, b = (R + r * Math.cos(v)) * Math.sin(u), h = r * Math.sin(v);
+    if (sx !== 1) a += Math.sign(Math.cos(u)) * 0;          // gerekte schakel
+    if (axis === 'z') return [c[0] + a, c[1] + b, c[2] + h];
+    if (axis === 'y') return [c[0] + a, c[1] + h, c[2] + b];
+    return [c[0] + h, c[1] + a, c[2] + b];
+  };
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) out.push(F([pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)], col, Object.assign({ edge: false, smooth: true }, o)));
+  return out;
+}
+function ibalk(x0, x1, yb, col, o) {
+  const h = 0.5, b = 0.6, tf = 0.08, tw = 0.07;
+  return [].concat(box(x0, x1, yb, yb + tf, -b / 2, b / 2, col, o), box(x0, x1, yb + tf, yb + h - tf, -tw / 2, tw / 2, col, o), box(x0, x1, yb + h - tf, yb + h, -b / 2, b / 2, col, o));
+}
+const vast = (fs, hatch) => fs.map(f => Object.assign(f, { vast: true, hatch: !!hatch }));
+const lijf = fs => fs.map(f => Object.assign(f, { body: true }));
+const AXV = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+function pijl2(a, b, kleurP, lw) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, h = 13;
+  ctx.strokeStyle = kleurP; ctx.fillStyle = kleurP; ctx.lineWidth = lw || 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] - ux * h * 0.8, b[1] - uy * h * 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - ux * h - uy * h * 0.42, b[1] - uy * h + ux * h * 0.42); ctx.lineTo(b[0] - ux * h + uy * h * 0.42, b[1] - uy * h - ux * h * 0.42); ctx.closePath(); ctx.fill();
+}
+function tekst(t, x, y) {                     // witte rand rond tekst: leesbaar boven het 3D-beeld
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(t, x, y); ctx.restore(); ctx.fillText(t, x, y);
+}
+function label(x, y, naam, kleurL, waarde) {
+  const [hoofd, sub] = naam.split('_');
+  ctx.fillStyle = kleurL; ctx.font = 'italic bold 15px Verdana, sans-serif'; ctx.textBaseline = 'middle';
+  tekst(hoofd, x, y); let w = ctx.measureText(hoofd).width;
+  if (sub) { ctx.font = 'bold 11px Verdana, sans-serif'; tekst(sub, x + w, y + 5); w += ctx.measureText(sub).width; }
+  if (waarde) { ctx.font = 'bold 12px Verdana, sans-serif'; tekst(' = ' + waarde, x + w + 1, y); }
+}
+// ======================================================================= hulpmiddelen
+const $ = id => document.getElementById(id);
+const g0 = 9.81, DEG = Math.PI / 180;
+// getal met decimale komma en echt minteken
+const N = (v, d = 1) => { let r = (Math.round(v * 10 ** d) / 10 ** d).toFixed(d); if (/^-0(\.0+)?$/.test(r)) r = r.slice(1); return r.replace('.', ',').replace('-', '−'); };
+// wetenschappelijke notatie: 2,95 · 10<sup>5</sup>
+function sci(v, d = 2) { const e = Math.floor(Math.log10(Math.abs(v))); const m = v / 10 ** e; return `${N(m, d)} · 10<sup>${e < 0 ? '−' + (-e) : e}</sup>`; }
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+// symbool met subscript: s('F','G,x') -> F_G,x
+const s = (a, b) => `<i>${a}</i>${b ? '<sub>' + b + '</sub>' : ''}`;
+// formule uit het formularium (grijs kader), wiskundige regel, uitleg
+const regels = f => [].concat(f).map(x => `<div>${x}</div>`).join('');
+// inklapbaar: formule uit het formularium (grijs), regel uit de wiskunde (blauw), uitleg bij een tussenstap
+const FO = (naam, f) => `<details class="fo"><summary>formularium: ${naam}</summary>${regels(f)}</details>`;
+const WI = (naam, f) => `<details class="fo wi"><summary>wiskunde: ${naam}</summary>${regels(f)}</details>`;
+const UL = (t, lab = 'uitleg') => `<details class="ul"><summary>${lab}</summary><div>${t}</div></details>`;
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, at, txt) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+const KL = { ink: '#000000', acc: '#087998', mut: '#4a4a4a', fill: '#dfe8ea', bg: '#ffffff', hl: '#e0a500' };
+
+// --- SVG: pijl, label, maatlijn, arcering
+function pijlS(g, x1, y1, x2, y2, col, w = 2.6, dash) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 11;
+  if (Math.hypot(x2 - x1, y2 - y1) < 4) return;
+  const at = { x1, y1, x2: x2 - Math.cos(a) * h * .8, y2: y2 - Math.sin(a) * h * .8, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' };
+  if (dash) at['stroke-dasharray'] = dash;
+  g.append(el('line', at));
+  g.append(el('path', { d: `M${x2},${y2} L${x2 - h * Math.cos(a - .4)},${y2 - h * Math.sin(a - .4)} L${x2 - h * Math.cos(a + .4)},${y2 - h * Math.sin(a + .4)}Z`, fill: col }));
+}
+function labS(g, x, y, sym, sub, val, col, anchor = 'start', size = 14) {
+  const t = el('text', { x, y, fill: col, 'font-size': size, 'text-anchor': anchor, 'font-family': 'Verdana,sans-serif', 'font-weight': 700,
+    stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' });
+  t.append(el('tspan', { 'font-style': 'italic' }, sym));
+  if (sub) t.append(el('tspan', { 'baseline-shift': 'sub', 'font-size': size * .72 }, sub));
+  if (val != null) t.append(el('tspan', { 'font-weight': 400, 'font-size': size * .9 }, ' = ' + val));
+  g.append(t);
+}
+function tekstS(g, x, y, txt, col = KL.mut, anchor = 'middle', size = 12) {
+  g.append(el('text', { x, y, fill: col, 'font-size': size, 'text-anchor': anchor, 'font-family': 'Verdana,sans-serif', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, txt));
+}
+function maatS(g, x1, y1, x2, y2, txt, off = 0) {
+  const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a) * off, ny = Math.cos(a) * off;
+  pijlS(g, (x1 + x2) / 2 + nx, (y1 + y2) / 2 + ny, x1 + nx, y1 + ny, KL.mut, 1, null);
+  pijlS(g, (x1 + x2) / 2 + nx, (y1 + y2) / 2 + ny, x2 + nx, y2 + ny, KL.mut, 1, null);
+  tekstS(g, (x1 + x2) / 2 + nx - Math.sin(a) * 10, (y1 + y2) / 2 + ny + Math.cos(a) * 10 + 4, txt);
+}
+function arceer(g, x1, y1, x2, y2, side = 1) {          // lijn met schuine streepjes (vaste wereld)
+  g.append(el('line', { x1, y1, x2, y2, stroke: KL.ink, 'stroke-width': 1.6 }));
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy * side, ny = ux * side;
+  for (let t = 6; t < L; t += 9) {
+    const x = x1 + ux * t, y = y1 + uy * t;
+    g.append(el('line', { x1: x, y1: y, x2: x + nx * 8 - ux * 6, y2: y + ny * 8 - uy * 6, stroke: KL.mut, 'stroke-width': 1 }));
+  }
+}
+// kracht: pijlpunt in het punt (naar) of vanuit het punt (weg); lengte in px
+function kracht(g, x, y, ux, uy, len, col, sym, sub, val, opt = {}) {
+  const gg = el('g', { opacity: opt.vaag ? 0.18 : 1 }); g.append(gg);
+  let a, b;
+  if (opt.weg) { a = [x, y]; b = [x + ux * len, y + uy * len]; } else { a = [x - ux * len, y - uy * len]; b = [x, y]; }
+  if (opt.licht) gg.append(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: KL.hl, 'stroke-width': 11, 'stroke-linecap': 'round', opacity: 0.35 }));
+  pijlS(gg, a[0], a[1], b[0], b[1], col, opt.comp ? 2 : 2.8, opt.comp ? '6 4' : null);
+  const lp = opt.weg ? b : a, ox = opt.lx != null ? opt.lx : (ux > 0.3 ? -8 : 8), oy = opt.ly != null ? opt.ly : (uy > 0.3 ? -8 : 16);
+  labS(gg, lp[0] + ox, lp[1] + oy, sym, sub, val, col, opt.anchor || (ux > 0.3 ? 'end' : 'start'), opt.comp ? 12.5 : 14);
+}
+const lengte = (v, k = 7, min = 30, max = 120) => Math.max(min, Math.min(max, min + Math.abs(v) * k));
+
+// ======================================================================= 3D (alleen voor oefeningen met drieD)
+const cv = $('d3'), ctx = cv.getContext('2d');
+let cam = { yaw: -0.6, pitch: 0.38, zoom: 1 }, camDoel = null;
+let fit = { c: [0.25, 0, 0], s: 1 }, scene = null;
+const CAMS = { '3d': { yaw: -0.6, pitch: 0.38 }, xy: { yaw: 0, pitch: 0 }, xz: { yaw: 0, pitch: Math.PI / 2 - 0.0001 } };
+function W() { return cv.clientWidth; } function H() { return cv.clientHeight; }
+function mul3(a, b) { const r = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) r[i][j] += a[i][k] * b[k][j]; return r; }
+let CM = null;
+function proj(p) {
+  const q = mv(CM, V.sub(p, fit.c)), D = 12 / fit.k, f = D / (D - q[2]), sc = fit.s * cam.zoom;
+  return [W() / 2 + q[0] * f * sc, H() / 2 - q[1] * f * sc, q[2]];
+}
+const LICHT = V.norm([-0.45, 0.85, 0.55]);
+function kleur(c, n) { const t = Math.max(0, V.dot(n, LICHT)), f = 0.58 + 0.42 * t, hl = t > 0.92 ? (t - 0.92) * 300 : 0; return `rgb(${Math.min(255, c[0] * f + hl) | 0},${Math.min(255, c[1] * f + hl) | 0},${Math.min(255, c[2] * f + hl) | 0})`; }
+let hatchPat = null;
+function maakHatch() { const p = document.createElement('canvas'); p.width = p.height = 10; const q = p.getContext('2d'); q.strokeStyle = 'rgba(90,85,75,0.55)'; q.beginPath(); q.moveTo(0, 10); q.lineTo(10, 0); q.moveTo(-5, 5); q.lineTo(5, -5); q.moveTo(5, 15); q.lineTo(15, 5); q.stroke(); hatchPat = ctx.createPattern(p, 'repeat'); }
+function pijl3(a, b, kleurP, lw) {             // pijl tussen twee 3D-punten
+  const A = proj(a), B = proj(b); pijl2(A, B, kleurP, lw); return [A, B];
+}
+function kracht3(punt, dir, len, kleurP, naam, waarde, naarPunt, vaag) {
+  ctx.globalAlpha = vaag ? 0.15 : 1;
+  const a = naarPunt ? V.sub(punt, V.mul(dir, len)) : punt, b = naarPunt ? punt : V.add(punt, V.mul(dir, len));
+  const [A, B] = pijl3(a, b, kleurP, 3);
+  const lp = naarPunt ? A : B;
+  label(lp[0] + 8, lp[1] - 10, naam, kleurP, waarde);
+  ctx.globalAlpha = 1;
+}
+function maat3(a, b, txt) {
+  const A = proj(a), B = proj(b);
+  ctx.strokeStyle = '#4a4a4a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  for (const P of [A, B]) { ctx.beginPath(); ctx.arc(P[0], P[1], 2.2, 0, 7); ctx.fillStyle = '#4a4a4a'; ctx.fill(); }
+  ctx.font = '12px Verdana, sans-serif'; ctx.fillStyle = '#4a4a4a'; ctx.textAlign = 'center'; tekst(txt, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 15); ctx.textAlign = 'start';
+}
+function teken3d() {                            // schilder: vlakken van ver naar dichtbij, daarna de krachten van de oefening
+  const k = state.oef, o = OEF[k];
+  if (!scene || !o.drieD) return;
+  const p = state.p[k], R = o.calc(p), z = o.stappen[state.stap[k]].zicht, ok = id => opgelostTot(k).includes(id);
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W() * dpr) || cv.height !== Math.round(H() * dpr)) { cv.width = Math.round(W() * dpr); cv.height = Math.round(H() * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W(), H());
+  CM = mul3(rotM(cam.pitch, 0, 0), rotM(0, cam.yaw, 0));
+  const fs = scene.filter(f => z.wereld || !f.vast), items = [];
+  for (const f of fs) {
+    const q = f.p.map(proj); let area = 0;
+    for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    if (area > 0) continue;
+    const n = V.norm(V.cross(V.sub(f.p[1], f.p[0]), V.sub(f.p[2], f.p[0]))); let zz = 0; for (const pp of q) zz += pp[2];
+    items.push({ q, z: zz / q.length, f, n });
+  }
+  items.sort((a, b) => a.z - b.z);
+  for (const it of items) {
+    ctx.beginPath(); ctx.moveTo(it.q[0][0], it.q[0][1]); for (let i = 1; i < it.q.length; i++) ctx.lineTo(it.q[i][0], it.q[i][1]); ctx.closePath();
+    const col = kleur(it.f.c, it.n); ctx.fillStyle = col; ctx.fill();
+    if (it.f.hatch) { ctx.fillStyle = hatchPat; ctx.fill(); }
+    if (it.f.edge) { ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 1; } else { ctx.strokeStyle = col; ctx.lineWidth = 0.8; } ctx.stroke();
+  }
+  o.teken3d(p, R, z, ok);
+  assen3();
+}
+function assen3() {
+  const o = [44, H() - 40], L = 28;
+  for (const [n, d] of [['x', [1, 0, 0]], ['y', [0, 1, 0]], ['z', [0, 0, 1]]]) {
+    const q = mv(CM, d); if (Math.hypot(q[0], q[1]) < 0.15) continue;
+    const b = [o[0] + q[0] * L, o[1] - q[1] * L]; pijl2(o, b, '#4a4a4a', 1.6);
+    ctx.fillStyle = '#4a4a4a'; ctx.font = 'italic 12px Verdana, sans-serif'; ctx.fillText(n, b[0] + 4 * Math.sign(q[0] || 1), b[1] - 6);
+  }
+}
+function fit3d() {
+  let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (const f of scene) for (const p of f.p) for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], p[i]); mx[i] = Math.max(mx[i], p[i]); }
+  fit.c = V.mul(V.add(mn, mx), 0.5); const r = Math.max(mx[0] - mn[0], mx[1] - mn[1] + 0.3, mx[2] - mn[2]);
+  fit.k = 3 / r; fit.s = Math.min(W(), H()) / (r * 1.25);
+}
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; camDoel = null; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; cam.yaw += (e.clientX - drag[0]) * 0.008; cam.pitch = Math.max(-1.55, Math.min(1.57, cam.pitch + (e.clientY - drag[1]) * 0.008)); drag = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerup', () => drag = null);
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = Math.max(0.5, Math.min(2.5, cam.zoom * (e.deltaY > 0 ? 0.92 : 1.08))); }, { passive: false });
+for (const [id, c] of [['c3d', '3d'], ['cxy', 'xy'], ['cxz', 'xz']]) $(id).addEventListener('click', () => { camDoel = CAMS[c]; });
+
+const OEF = {};                                 // elke oefening: OEF.<code> = {...}
+// ======================================================================= DE OEFENINGEN
+// Dit bestand is het enige dat per oefeningenset verandert. Zie references/oefening-api.md.
+// ======================================================================= de oefeningen
+// Elke oefening: gegeven (p) -> berekening (R) -> stappen. Een stap: titel, denkvraag (eerst zelf), formules,
+// en wat de figuur toont (zicht). In de figuur licht op wat in de formule staat; de rest wordt vaag.
+
+// ------------------------------------------------------------------ B4 wandkraan (uitdaging)
+OEF.B4 = {
+  code: 'B4', titel: 'wandkraan', niveau: 'Analyseren', uitdaging: true, deel: '7 Evenwicht in een vlak',
+  par: [{ k: 'F', n: s('F'), min: 2, max: 20, step: 1, v: 10, u: 'kN', d: 0 },
+        { k: 'G', n: s('F', 'G,arm'), min: 0, max: 3, step: 0.1, v: 0.8, u: 'kN', d: 1 },
+        { k: 'h', n: s('h'), min: 0.4, max: 2.4, step: 0.1, v: 1.2, u: 'm', d: 1 },
+        { k: 'L', n: s('L'), min: 1.2, max: 3.6, step: 0.1, v: 2.4, u: 'm', d: 1 }],
+  gegeven: p => `arm AC = ${N(p.L, 1)} m; stang CD hangt ${N(p.h, 1)} m boven A; last ${N(p.F, 1)} kN in C; armgewicht ${N(p.G, 1)} kN in het midden.`,
+  gevraagd: `kracht ${s('S')} in de stang en ${s('R', 'A')} (grootte en richting).`,
+  calc(p) {
+    const b = Math.atan(p.h / p.L), S = (p.F * p.L + p.G * p.L / 2) / (p.L * Math.sin(b));
+    const RAx = S * Math.cos(b), RAy = p.F + p.G - S * Math.sin(b);
+    return { b, S, Sx: S * Math.cos(b), Sy: S * Math.sin(b), RAx, RAy, RA: Math.hypot(RAx, RAy), phi: Math.atan2(RAy, RAx), d: p.L * Math.sin(b) };
+  },
+  stappen: [
+    { t: 'Opgave', zicht: { wereld: true } },
+    { t: 'Vrijmaken', vraag: ['In welke richting trekt de stang aan C?', 'Langs de stang, naar D: een stang of kabel trekt.'],
+      eq: (p, R) => [
+        UL(`Teken alle krachten op de arm AC: de lasten ${s('F')} en ${s('F', 'G,arm')}, de stangkracht ${s('S')} en de reactie van het scharnier A in twee componenten.`),
+        UL(`Een stang trekt langs haar as: de richting van ${s('S')} ken je, de grootte niet.`),
+        FO('Evenwicht in een vlak', `Σ${s('F', 'x')} = 0 &nbsp;&nbsp; Σ${s('F', 'y')} = 0 &nbsp;&nbsp; Σ${s('M')} = 0`),
+        `3 vergelijkingen ⇒ 3 onbekenden: ${s('S')}, ${s('R', 'Ax')} en ${s('R', 'Ay')}`],
+      zicht: { onb: true } },
+    { t: 'Hoek β en ontbinden', eq: (p, R) => [
+        UL(`β is de hoek tussen de stang en de arm, in C. Kijk naar de rechthoekige driehoek ACD (rechte hoek in A).`),
+        WI('rechthoekige driehoek', [`tan β = ${fr('overstaande zijde', 'aanliggende zijde')}`, `sin β = ${fr('overstaande zijde', 'schuine zijde')} &nbsp;&nbsp; cos β = ${fr('aanliggende zijde', 'schuine zijde')}`]),
+        UL(`Tegenover β ligt AD = ${s('h')}. Tegen β aan ligt AC = ${s('L')}. Beide ken je, dus gebruik je tan.`),
+        `tan β = ${fr(s('h'), s('L'))} = ${fr(N(p.h, 1) + ' m', N(p.L, 1) + ' m')} = ${N(p.h / p.L, 3)}`,
+        `β = tan<sup>−1</sup>(${N(p.h / p.L, 3)}) = <b>${N(R.b / DEG, 2)}°</b> <span class="mut">(rekenmachine: shift tan)</span>`,
+        FO('Componenten van een kracht', `${s('F', 'x')} = ${s('F')} · cos α &nbsp;&nbsp; ${s('F', 'y')} = ${s('F')} · sin α`),
+        UL(`Hier is de kracht ${s('S')} en de hoek met de x-as β.`),
+        `${s('S', 'x')} = ${s('S')} · cos β = ${s('S')} · ${N(Math.cos(R.b), 3)} &nbsp;&nbsp; ${s('S', 'y')} = ${s('S')} · sin β = ${s('S')} · ${N(Math.sin(R.b), 3)}`],
+      zicht: { onb: true, ontbind: true, driehoek: true } },
+    { t: 'Σ<i>M</i><sub>A</sub> = 0', vraag: ['Waarom eerst de momenten rond A?', `${s('R', 'Ax')} en ${s('R', 'Ay')} gaan door A: hun moment is nul. Er blijft één onbekende over.`],
+      eq: (p, R) => [
+        FO('Moment van een kracht', `${s('M')} = ${s('F')} · ${s('d')} &nbsp; <span class="mut">${s('d')}: loodrechte afstand van A tot de werklijn</span>`),
+        UL(`Linksom (tegenwijzerzin) is positief. De arm van elke kracht rond A:` +
+          `<ul><li>${s('S', 'y')}: arm ${N(p.L, 1)} m, draait linksom (+)</li>` +
+          `<li>${s('S', 'x')}: werklijn gaat door A, arm 0</li>` +
+          `<li>${s('F')}: arm ${N(p.L, 1)} m, draait rechtsom (−)</li>` +
+          `<li>${s('F', 'G,arm')}: arm ${N(p.L / 2, 2)} m, draait rechtsom (−)</li>` +
+          `<li>${s('R', 'Ax')} en ${s('R', 'Ay')}: gaan door A, arm 0</li></ul>`, 'arm en teken per kracht'),
+        FO('Evenwicht in een vlak', `Σ${s('M', 'A')} = 0`),
+        `${s('S')} · sin β · ${N(p.L, 1)} − ${N(p.F, 1)} · ${N(p.L, 1)} − ${N(p.G, 1)} · ${N(p.L / 2, 2)} = 0`,
+        UL('Breng de bekende termen naar rechts. Deel daarna door wat bij S staat.', 'hoe isoleer je S?'),
+        `${s('S')} · ${N(Math.sin(R.b), 3)} · ${N(p.L, 1)} = ${N(p.F * p.L, 2)} + ${N(p.G * p.L / 2, 2)} = ${N(p.F * p.L + p.G * p.L / 2, 2)} kN·m`,
+        `${s('S')} = ${fr(N(p.F * p.L + p.G * p.L / 2, 2) + ' kN·m', N(Math.sin(R.b), 3) + ' · ' + N(p.L, 1) + ' m')} = ${fr(N(p.F * p.L + p.G * p.L / 2, 2), N(R.d, 3))} kN = <b>${N(R.S, 1)} kN</b>`,
+        `<span class="mut">Of met de arm van ${s('S')} zelf: ${s('d')} = ${s('L')} · sin β = ${N(R.d, 2)} m (de stippellijn in de figuur). Zelfde uitkomst.</span>`],
+      zicht: { onb: true, ontbind: true, licht: ['Sy', 'F', 'G'], arm: true, vaagAlles: true }, los: ['S'] },
+    { t: 'Σ<i>F</i><sub>x</sub> = 0', eq: (p, R) => [
+        FO('Evenwicht in een vlak', `Σ${s('F', 'x')} = 0`),
+        UL(`Naar rechts is positief: ${s('R', 'Ax')} wijst naar rechts (+), ${s('S', 'x')} naar links (−).`),
+        `${s('R', 'Ax')} − ${s('S')} · cos β = 0`,
+        `${s('R', 'Ax')} = ${s('S')} · cos β = ${N(R.S, 2)} · ${N(Math.cos(R.b), 3)} kN = <b>${N(R.RAx, 1)} kN</b>`],
+      zicht: { onb: true, ontbind: true, licht: ['RAx', 'Sx'], vaagAlles: true }, los: ['RAx'] },
+    { t: 'Σ<i>F</i><sub>y</sub> = 0', eq: (p, R) => [
+        FO('Evenwicht in een vlak', `Σ${s('F', 'y')} = 0`),
+        UL(`Naar boven is positief: ${s('R', 'Ay')} en ${s('S', 'y')} (+), ${s('F')} en ${s('F', 'G,arm')} (−).`),
+        `${s('R', 'Ay')} + ${s('S')} · sin β − ${s('F')} − ${s('F', 'G,arm')} = 0`,
+        `${s('R', 'Ay')} = ${s('F')} + ${s('F', 'G,arm')} − ${s('S')} · sin β = ${N(p.F, 1)} + ${N(p.G, 1)} − ${N(R.S, 2)} · ${N(Math.sin(R.b), 3)} kN`,
+        `${s('R', 'Ay')} = ${N(p.F + p.G, 1)} − ${N(R.Sy, 2)} kN = <b>${N(R.RAy, 2)} kN</b>` + (R.RAy < 0 ? ' (minteken: naar beneden)' : '')],
+      zicht: { onb: true, ontbind: true, licht: ['RAy', 'Sy', 'F', 'G'], vaagAlles: true }, los: ['RAy'] },
+    { t: 'Resultaat en controle', eq: (p, R) => [
+        FO('Resultante uit componenten', `${s('R')} = √(${s('R', 'x')}² + ${s('R', 'y')}²) &nbsp;&nbsp; tan φ = ${fr(s('R', 'y'), s('R', 'x'))}`),
+        UL(`${s('R', 'Ax')} en ${s('R', 'Ay')} staan loodrecht op elkaar: ${s('R', 'A')} is de schuine zijde (stelling van Pythagoras).`, 'waarom een vierkantswortel?'),
+        `${s('R', 'A')} = √(${N(R.RAx, 1)}² + ${N(R.RAy, 2)}²) kN = √${N(R.RAx ** 2 + R.RAy ** 2, 1)} kN = <b>${N(R.RA, 1)} kN</b>`,
+        UL(`Voor φ: tegenover φ ligt ${s('R', 'Ay')}, tegen φ aan ligt ${s('R', 'Ax')} ⇒ tan.`),
+        `tan φ = ${fr(N(Math.abs(R.RAy), 2), N(R.RAx, 1))} = ${N(Math.abs(R.RAy) / R.RAx, 4)} ⇒ φ = tan<sup>−1</sup>(${N(Math.abs(R.RAy) / R.RAx, 4)}) = <b>${N(Math.abs(R.phi) / DEG, 1)}°</b> ${R.RAy >= 0 ? 'boven' : 'onder'} de horizontale`,
+        UL(`Controle met Σ${s('M', 'C')} = 0: ${s('S')}, ${s('F')} en ${s('R', 'Ax')} hebben geen arm rond C.`),
+        `${N(p.G, 1)} · ${N(p.L / 2, 2)} − ${s('R', 'Ay')} · ${N(p.L, 1)} = 0 ⇒ ${s('R', 'Ay')} = ${fr(N(p.G, 1) + ' · ' + N(p.L / 2, 2), N(p.L, 1))} kN = ${N(p.G / 2, 2)} kN ✓`],
+      zicht: { onb: true, alles: true, RA: true }, los: ['RA'] }
+  ],
+  teken(sv, p, R, z, opgelost) {
+    const W = sv.clientWidth || 640, H = 400; sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = '';
+    const g = el('g', {}); sv.append(g);
+    const x0 = W < 560 ? 112 : 170, sc = Math.min((W - x0 - (W < 560 ? 105 : 130)) / p.L, 210 / Math.max(p.h, 0.6)), y0 = (H - 70 + Math.max(p.h, 0.6) * sc) / 2 + 20;
+    const A = [x0, y0], C = [x0 + p.L * sc, y0], D = [x0, y0 - p.h * sc], M = [x0 + p.L * sc / 2, y0];
+    if (z.wereld) {
+      arceer(g, x0, D[1] - 30, x0, y0 + 40, -1);
+      g.append(el('line', { x1: C[0], y1: C[1], x2: D[0], y2: D[1], stroke: KL.ink, 'stroke-width': 3 }));
+      for (const P of [A, D, C]) g.append(el('circle', { cx: P[0], cy: P[1], r: 4.5, fill: '#fff', stroke: KL.ink, 'stroke-width': 1.5 }));
+      g.append(el('line', { x1: C[0], y1: C[1] + 5, x2: C[0], y2: C[1] + 32, stroke: KL.ink, 'stroke-width': 1.4 }));
+      g.append(el('rect', { x: C[0] - 16, y: C[1] + 32, width: 32, height: 28, fill: KL.fill, stroke: KL.ink, 'stroke-width': 1.4 }));
+      labS(g, C[0] + 22, C[1] + 52, 'F', '', N(p.F, 0) + ' kN', KL.ink, 'start', 13);
+      maatS(g, x0, y0 + 58, C[0], y0 + 58, N(p.L, 1) + ' m');
+      maatS(g, x0 - 34, D[1], x0 - 34, y0, N(p.h, 1) + ' m');
+      tekstS(g, D[0] + 12, D[1] - 6, 'D', KL.ink, 'start', 14);
+    }
+    g.append(el('rect', { x: x0, y: y0 - 7, width: p.L * sc, height: 14, fill: KL.fill, stroke: KL.ink, 'stroke-width': 1.6 }));
+    tekstS(g, x0 - 10, y0 + 22, 'A', KL.ink, 'end', 14); tekstS(g, C[0] + 12, C[1] - 10, 'C', KL.ink, 'start', 14);
+    if (z.driehoek) {      // rechthoekige driehoek ACD voor tan β
+      g.append(el('path', { d: `M${A[0]},${A[1]} L${C[0]},${C[1]} L${D[0]},${D[1]}Z`, fill: '#fff4d6', stroke: KL.hl, 'stroke-width': 1.4 }));
+      g.append(el('path', { d: `M${A[0] + 12},${A[1]} L${A[0] + 12},${A[1] - 12} L${A[0]},${A[1] - 12}`, fill: 'none', stroke: KL.mut }));
+      g.append(el('line', { x1: C[0], y1: C[1], x2: D[0], y2: D[1], stroke: KL.ink, 'stroke-width': 1, 'stroke-dasharray': '4 3' }));
+      tekstS(g, D[0] - 10, (A[1] + D[1]) / 2 - 6, 'overstaande', '#8a6200', 'end', 12);
+      tekstS(g, D[0] - 10, (A[1] + D[1]) / 2 + 10, 'h = ' + N(p.h, 1) + ' m', '#8a6200', 'end', 12);
+      tekstS(g, A[0] + (C[0] - A[0]) * 0.27, A[1] - 24, 'aanliggende', '#8a6200', 'middle', 12);
+      tekstS(g, A[0] + (C[0] - A[0]) * 0.27, A[1] - 10, 'L = ' + N(p.L, 1) + ' m', '#8a6200', 'middle', 12);
+      tekstS(g, (C[0] + D[0]) / 2 + 10, (C[1] + D[1]) / 2 - 10, 'schuine zijde', '#8a6200', 'start', 12);
+      tekstS(g, D[0] + 12, D[1] - 6, 'D', KL.ink, 'start', 14);
+      const r = 40, bb = Math.atan2(D[1] - C[1], D[0] - C[0]);
+      g.append(el('path', { d: `M${C[0] - r},${C[1]} A${r},${r} 0 0 1 ${C[0] + r * Math.cos(bb)},${C[1] + r * Math.sin(bb)}`, fill: 'none', stroke: KL.ink }));
+    }
+    const v = (id, w) => (z.licht && !z.licht.includes(id)) ? { vaag: true } : (z.licht ? { licht: true } : {});
+    const ok = id => opgelost.includes(id);
+    // lasten (bekend)
+    if (!z.wereld) kracht(g, C[0], C[1] - 7, 0, 1, lengte(p.F, 5), KL.ink, 'F', '', N(p.F, 1) + ' kN', Object.assign({ ly: -6 }, v('F')));
+    if (p.G > 0) kracht(g, M[0], M[1] - 7, 0, 1, lengte(p.G, 20, 26, 70), KL.ink, 'F', 'G,arm', N(p.G, 1) + ' kN', Object.assign({ ly: -6 }, v('G')));
+    if (z.onb) {
+      // trekstang: trekt aan C naar D
+      const ux = (D[0] - C[0]), uy = (D[1] - C[1]), l = Math.hypot(ux, uy);
+      const Ls = lengte(R.S, 3.2, 50, 150);
+      if (!z.ontbind || z.alles) kracht(g, C[0], C[1], ux / l, uy / l, Ls, KL.acc, 'S', '', ok('S') ? N(R.S, 1) + ' kN' : '?', Object.assign({ weg: true }, z.alles ? { lx: -8, ly: -22, anchor: 'end' } : {}, v('S')));
+      if (z.ontbind) {
+        const o = z.alles ? { comp: true, vaag: true } : null;
+        kracht(g, C[0], C[1], -1, 0, Ls * Math.cos(R.b), KL.acc, 'S', 'x', ok('S') ? N(R.Sx, 1) + ' kN' : null, Object.assign({ weg: true, comp: true, ly: 18 }, o || v('Sx')));
+        kracht(g, C[0], C[1], 0, -1, Ls * Math.sin(R.b), KL.acc, 'S', 'y', ok('S') ? N(R.Sy, 1) + ' kN' : null, Object.assign({ weg: true, comp: true, lx: 8, anchor: 'start' }, o || v('Sy')));
+        if (!z.alles && !z.licht) g.append(el('line', { x1: C[0], y1: C[1], x2: C[0] + ux / l * Ls, y2: C[1] + uy / l * Ls, stroke: KL.acc, 'stroke-width': 1, 'stroke-dasharray': '3 3' }));
+        tekstS(g, C[0] - 52, C[1] - 10, 'β', KL.ink, 'middle', 13);
+      }
+      kracht(g, A[0], A[1], 1, 0, lengte(R.RAx, 3, 40, 120), KL.acc, 'R', 'Ax', ok('RAx') ? N(R.RAx, 1) + ' kN' : '?', Object.assign({ ly: -10, lx: 0, anchor: 'start' }, z.RA ? { vaag: true } : v('RAx')));
+      kracht(g, A[0] + 2, A[1] + 7, 0, R.RAy >= 0 || !ok('RAy') ? -1 : 1, lengte(R.RAy, 20, 34, 90), KL.acc, 'R', 'Ay', ok('RAy') ? N(R.RAy, 2) + ' kN' : '?', Object.assign({ lx: 10, ly: 2, anchor: 'start' }, z.RA ? { vaag: true } : v('RAy')));
+      if (z.RA) {
+        const l2 = lengte(R.RA, 3, 40, 120);
+        kracht(g, A[0], A[1], Math.cos(R.phi), -Math.sin(R.phi), l2, KL.acc, 'R', 'A', N(R.RA, 1) + ' kN', { ly: 22, lx: 0, anchor: 'start' });
+      }
+    }
+    if (z.arm) {         // armen voor de momenten rond A
+      maatS(g, x0, y0 + 40, C[0], y0 + 40, N(p.L, 1) + ' m');
+      maatS(g, x0, y0 + 64, M[0], y0 + 64, N(p.L / 2, 2) + ' m');
+      // loodrechte arm van S
+      const ux = (D[0] - C[0]), uy = (D[1] - C[1]), l = Math.hypot(ux, uy), t = ((A[0] - C[0]) * ux + (A[1] - C[1]) * uy) / (l * l);
+      const Pp = [C[0] + ux * t, C[1] + uy * t];
+      g.append(el('line', { x1: C[0], y1: C[1], x2: D[0], y2: D[1], stroke: KL.mut, 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
+      g.append(el('line', { x1: A[0], y1: A[1], x2: Pp[0], y2: Pp[1], stroke: KL.mut, 'stroke-width': 1.4, 'stroke-dasharray': '5 3' }));
+      tekstS(g, (A[0] + Pp[0]) / 2 + 14, (A[1] + Pp[1]) / 2 + 4, 'd', KL.mut, 'start', 13);
+    }
+  }
+};
+
+// ------------------------------------------------------------------ C3 en C4: blok op een helling
+function helling(sv, p, R, z, opt) {
+  const W = sv.clientWidth || 640, H = 380; sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = '';
+  const g = el('g', {}); sv.append(g);
+  const a = p.a * DEG, xr = W - 40, yb = z.wereld ? H - 40 : H - 125, Lp = Math.min(W - 120, (yb - 50) / Math.max(Math.sin(a), 0.05));
+  const xl = xr - Lp * Math.cos(a), yt = yb - Lp * Math.sin(a);         // hoog links, hoek α rechts
+  if (z.wereld) {
+    arceer(g, 20, yb, W - 15, yb, 1);
+    g.append(el('path', { d: `M${xl},${yb} L${xl},${yt} L${xr},${yb}Z`, fill: KL.fill, stroke: KL.ink, 'stroke-width': 1.6 }));
+    g.append(el('path', { d: `M${xr - 46},${yb} A46,46 0 0 1 ${xr - 46 * Math.cos(a)},${yb - 46 * Math.sin(a)}`, fill: 'none', stroke: KL.ink }));
+    labS(g, xr - 54, yb - 10, 'α', '', N(p.a, 0) + '°', KL.ink, 'end', 13);
+  }
+  // u = richting omhoog langs de helling (naar links boven), n = loodrecht uit de helling
+  const ux = -Math.cos(a), uy = -Math.sin(a), nx = Math.sin(a), ny = -Math.cos(a);
+  let sPos = Math.max(0.18, Math.min(0.82, 0.45 + (opt.pos || 0)));
+  if (opt.cilinder) sPos = Math.max(sPos, (150 + 78) / Lp);
+  let cx = xr - Lp * sPos * Math.cos(a), cy = yb - Lp * sPos * Math.sin(a);   // midden van de onderkant van het blok
+  if (!z.wereld) {          // vrijgemaakt: blok in het midden, de helling alleen als stippellijn
+    cx = W * 0.52; cy = H * 0.52;
+    g.append(el('line', { x1: cx - 260 * Math.cos(a), y1: cy - 260 * Math.sin(a), x2: cx + 260 * Math.cos(a), y2: cy + 260 * Math.sin(a), stroke: KL.mut, 'stroke-width': 1, 'stroke-dasharray': '4 4' }));
+  }
+  const bw = 78, bh = 50;
+  const gb = el('g', { transform: `translate(${cx},${cy}) rotate(${p.a})` }); g.append(gb);
+  gb.append(el('rect', { x: -bw / 2, y: -bh, width: bw, height: bh, fill: z.wereld ? '#eef3f4' : KL.fill, stroke: KL.ink, 'stroke-width': 1.6 }));
+  gb.append(el('text', { x: 0, y: -bh / 2 + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-family': 'Verdana,sans-serif' }, N(p.m, 0) + ' kg'));
+  if (opt.cilinder && z.wereld) {        // persluchtcilinder onder het blok, evenwijdig met de helling
+    const ex = cx - ux * bw / 2 + nx * bh / 2, ey = cy - uy * bw / 2 + ny * bh / 2;      // onderste zijvlak, halve hoogte
+    const bx = xr - 28 * Math.cos(a) - 0, by = yb - 28 * Math.sin(a);
+    const cyl = el('g', { transform: `translate(${bx},${by}) rotate(${p.a})` }); g.append(cyl);
+    cyl.append(el('rect', { x: -112, y: -bh / 2 - 14, width: 92, height: 28, fill: '#fff', stroke: KL.ink, 'stroke-width': 1.6 }));
+    const rodEnd = [ex - ux * 2, ey - uy * 2];
+    const rodStart = [bx + ux * 112 + nx * (bh / 2), by + uy * 112 + ny * (bh / 2)];
+    g.append(el('line', { x1: rodStart[0], y1: rodStart[1], x2: rodEnd[0], y2: rodEnd[1], stroke: KL.ink, 'stroke-width': 4 }));
+  }
+  const v = id => (z.licht && !z.licht.includes(id)) ? { vaag: true } : (z.licht ? { licht: true } : {});
+  const ok = id => opt.opgelost.includes(id);
+  const k = 95 / R.FG;                                   // schaal van de krachten (px per N)
+  const Mx = cx + nx * bh / 2, My = cy + ny * bh / 2;      // zwaartepunt
+  if (z.assen) {
+    const ax = el('g', {}); g.append(ax);
+    ax.append(el('line', { x1: Mx - 120 * ux, y1: My - 120 * uy, x2: Mx + 120 * ux, y2: My + 120 * uy, stroke: KL.mut, 'stroke-width': 1, 'stroke-dasharray': '5 4' }));
+    ax.append(el('line', { x1: Mx - 95 * nx, y1: My - 95 * ny, x2: Mx + 95 * nx, y2: My + 95 * ny, stroke: KL.mut, 'stroke-width': 1, 'stroke-dasharray': '5 4' }));
+    pijlS(ax, Mx + 100 * ux, My + 100 * uy, Mx + 122 * ux, My + 122 * uy, KL.mut, 1.2);
+    pijlS(ax, Mx + 75 * nx, My + 75 * ny, Mx + 97 * nx, My + 97 * ny, KL.mut, 1.2);
+    tekstS(ax, Mx + 132 * ux, My + 132 * uy + 5, 'x', KL.mut, 'middle', 14); tekstS(ax, Mx + 106 * nx, My + 106 * ny + 5, 'y', KL.mut, 'middle', 14);
+  }
+  if (z.gewicht) kracht(g, Mx, My, 0, 1, R.FG * k, KL.ink, 'F', 'G', N(R.FG, 1) + ' N', Object.assign({ weg: true, lx: 8, ly: 4, anchor: 'start' }, v('FG')));
+  if (z.ontbind) {
+    kracht(g, Mx, My, -ux, -uy, R.Gx * k, '#4a4a4a', 'F', 'G,x', N(R.Gx, 1) + ' N', Object.assign({ weg: true, comp: true, lx: 6, ly: -8, anchor: 'start' }, v('Gx')));
+    kracht(g, Mx, My, -nx, -ny, R.Gy * k, '#4a4a4a', 'F', 'G,y', N(R.Gy, 1) + ' N', Object.assign({ weg: true, comp: true, lx: -8, ly: 18, anchor: 'end' }, v('Gy')));
+  }
+  if (z.ontbind && z.gewicht) {        // hoek α tussen F_G en de y-as, met de stippellijnen van het parallellogram
+    const T = [Mx, My + R.FG * k], X = [Mx - ux * R.Gx * k, My - uy * R.Gx * k], Y = [Mx - nx * R.Gy * k, My - ny * R.Gy * k];
+    for (const P of [X, Y]) g.append(el('line', { x1: P[0], y1: P[1], x2: T[0], y2: T[1], stroke: KL.mut, 'stroke-width': 1, 'stroke-dasharray': '3 3' }));
+    const r = 42, b1 = Math.PI / 2, b2 = Math.atan2(-ny, -nx);
+    g.append(el('path', { d: `M${Mx + r * Math.cos(b1)},${My + r * Math.sin(b1)} A${r},${r} 0 0 1 ${Mx + r * Math.cos(b2)},${My + r * Math.sin(b2)}`, fill: 'none', stroke: KL.ink, 'stroke-width': 1.3 }));
+    const bm = (b1 + b2) / 2; tekstS(g, Mx + (r + 12) * Math.cos(bm), My + (r + 12) * Math.sin(bm) + 4, 'α', KL.ink, 'middle', 14);
+  }
+  if (z.N) kracht(g, cx + ux * 10, cy + uy * 10, nx, ny, (opt.Nval || R.Gy) * k, KL.acc, 'F', 'N', ok('FN') || opt.toon ? N(opt.Nval || R.Gy, 1) + ' N' : '?', Object.assign({ weg: true, lx: 6, ly: -6, anchor: 'start' }, v('FN')));
+  if (z.w && opt.Fw != null && Math.abs(opt.Fw) > 0.05) {
+    const zin = Math.sign(opt.Fw);                       // + = omhoog langs de helling
+    kracht(g, cx - ux * 24 * zin, cy - uy * 24 * zin, ux * zin, uy * zin, Math.abs(opt.Fw) * k, KL.acc, 'F', 'w', ok('Fw') || opt.toon ? N(Math.abs(opt.Fw), 1) + ' N' : '?', Object.assign({ weg: true, lx: zin > 0 ? -6 : 6, ly: 22, anchor: zin > 0 ? 'end' : 'start' }, v('Fw')));
+  }
+  if (z.F && opt.Fv != null && opt.Fv > 0.05) {          // duwkracht op het onderste zijvlak, omhoog langs de helling
+    const px = cx - ux * bw / 2 + nx * bh / 2, py = cy - uy * bw / 2 + ny * bh / 2;
+    kracht(g, px, py, ux, uy, Math.max(opt.Fv * k, 24), opt.Fkleur || KL.ink, 'F', '', ok('F') || opt.toon ? N(opt.Fv, 1) + ' N' : '?', Object.assign({ lx: 4, ly: 26, anchor: 'start' }, v('F')));
+  }
+  if (opt.status) tekstS(g, 20, 26, opt.status, opt.statusKleur || KL.ink, 'start', 14);
+}
+function hellingCalc(p) {
+  const FG = p.m * g0, Gx = FG * Math.sin(p.a * DEG), Gy = FG * Math.cos(p.a * DEG), Fw = p.f * Gy;
+  return { FG, Gx, Gy, Fw, glijdt: Math.tan(p.a * DEG) > p.f };
+}
+// proberen: welke duwkracht houdt het blok tegen? (statische wrijving tot f · F_N)
+function probeer(R, F) {
+  if (F < R.Gx - R.Fw - 1e-9) return { st: 'glijdt naar beneden', dir: 1, Fw: R.Fw };
+  if (F > R.Gx + R.Fw + 1e-9) return { st: 'schuift omhoog', dir: -1, Fw: -R.Fw };
+  return { st: 'blijft liggen', dir: 0, Fw: R.Gx - F };
+}
+
+OEF.C3 = {
+  code: 'C3', titel: 'blok op een helling', niveau: 'Toepassen', deel: '8 Evenwicht met wrijving',
+  par: [{ k: 'm', n: s('m'), min: 10, max: 100, step: 5, v: 40, u: 'kg', d: 0 },
+        { k: 'a', n: 'α', min: 5, max: 45, step: 1, v: 25, u: '°', d: 0 },
+        { k: 'f', n: s('f'), min: 0.1, max: 0.8, step: 0.05, v: 0.3, u: '', d: 2 }],
+  gegeven: p => `${s('m')} = ${N(p.m, 0)} kg; α = ${N(p.a, 0)}°; ${s('f')} = ${N(p.f, 2)}.`,
+  gevraagd: 'glijdt het blok vanzelf? Zo ja: de kleinste kracht evenwijdig met de helling om het tegen te houden.',
+  calc(p) { const R = hellingCalc(p); R.F = Math.max(0, R.Gx - R.Fw); return R; },
+  stappen: [
+    { t: 'Opgave', zicht: { wereld: true } },
+    { t: 'Glijdt het vanzelf?', vraag: ['Vergelijk tan α met f. Wat verwacht je?', 'Is tan α groter dan f, dan glijdt het blok vanzelf.'],
+      eq: (p, R) => [
+        FO('Grenshoek', `${s('f')} = tan α<sub>grens</sub>`),
+        UL(`Is de helling steiler dan de grenshoek (tan α &gt; ${s('f')}), dan glijdt het blok vanzelf.`, 'wanneer glijdt het?'),
+        `tan α = tan ${N(p.a, 0)}° = ${N(Math.tan(p.a * DEG), 3)} &nbsp; en &nbsp; ${s('f')} = ${N(p.f, 2)}`,
+        `${N(Math.tan(p.a * DEG), 3)} ${R.glijdt ? '&gt;' : '≤'} ${N(p.f, 2)} ⇒ <b>${R.glijdt ? 'het blok glijdt vanzelf' : 'het blok blijft liggen'}</b>`,
+        `<span class="mut">Grenshoek: α<sub>grens</sub> = tan<sup>−1</sup>(${N(p.f, 2)}) = ${N(Math.atan(p.f) / DEG, 1)}°</span>`],
+      zicht: { wereld: true, anim: true } },
+    { t: 'Vrijmaken', vraag: ['Welke kant op werkt de wrijving?', 'Het blok wil naar beneden glijden: de wrijving werkt omhoog langs de helling.'],
+      eq: () => [
+        UL(`Vier krachten op het blok:<ul><li>${s('F', 'G')}: het gewicht, verticaal naar beneden</li><li>${s('F', 'N')}: de normaalkracht, loodrecht op de helling</li><li>${s('F', 'w')}: de wrijving, langs de helling, tegen de beweging in</li><li>${s('F')}: de duwkracht die je zoekt</li></ul>`, 'welke krachten?'),
+        'x-as langs de helling, y-as loodrecht erop', UL('Zo liggen F<sub>N</sub>, F<sub>w</sub> en F al langs een as. Je moet alleen het gewicht ontbinden.', 'waarom deze assen?')],
+      zicht: { gewicht: true, N: true, w: true, F: true, assen: true } },
+    { t: 'Ontbinden', eq: (p, R) => [
+        FO('Gewicht', `${s('F', 'G')} = ${s('m')} · ${s('g')}`),
+        `${s('F', 'G')} = ${N(p.m, 0)} kg · 9,81 m/s² = ${N(R.FG, 1)} N`,
+        UL(`De hoek tussen ${s('F', 'G')} en de y-as is ook α: de benen van beide hoeken staan twee aan twee loodrecht op elkaar.`),
+        WI('rechthoekige driehoek', [`sin α = ${fr('overstaande zijde', 'schuine zijde')}`, `cos α = ${fr('aanliggende zijde', 'schuine zijde')}`]),
+        UL(`${s('F', 'G')} is de schuine zijde. ${s('F', 'G,x')} ligt tegenover α ⇒ sin. ${s('F', 'G,y')} ligt tegen α aan ⇒ cos.`),
+        FO('Gewicht op een helling', `${s('F', 'G,x')} = ${s('F', 'G')} · sin α &nbsp;&nbsp; ${s('F', 'G,y')} = ${s('F', 'G')} · cos α`),
+        `${s('F', 'G,x')} = ${N(R.FG, 1)} · sin ${N(p.a, 0)}° = ${N(R.FG, 1)} · ${N(Math.sin(p.a * DEG), 3)} N = <b>${N(R.Gx, 1)} N</b>`,
+        `${s('F', 'G,y')} = ${N(R.FG, 1)} · cos ${N(p.a, 0)}° = ${N(R.FG, 1)} · ${N(Math.cos(p.a * DEG), 3)} N = <b>${N(R.Gy, 1)} N</b>`],
+      zicht: { gewicht: true, ontbind: true, N: true, w: true, F: true, assen: true, licht: ['FG', 'Gx', 'Gy'] } },
+    { t: 'Σ<i>F</i><sub>y</sub> = 0', eq: (p, R) => [
+        FO('Evenwicht in een vlak', `Σ${s('F', 'y')} = 0`),
+        `${s('F', 'N')} − ${s('F', 'G,y')} = 0 ⇒ ${s('F', 'N')} = ${s('F', 'G,y')} = <b>${N(R.Gy, 1)} N</b>`,
+        FO('Wrijving', `${s('F', 'w')} = ${s('f')} · ${s('F', 'N')}`),
+        UL(`Je zoekt de kleinste duwkracht: het blok staat net op het punt om naar beneden te glijden. Dan is de wrijving maximaal.`),
+        `${s('F', 'w')} = ${N(p.f, 2)} · ${N(R.Gy, 1)} N = <b>${N(R.Fw, 1)} N</b>`],
+      zicht: { ontbind: true, N: true, w: true, F: true, assen: true, licht: ['FN', 'Gy', 'Fw'] }, los: ['FN', 'Fw'] },
+    { t: 'Σ<i>F</i><sub>x</sub> = 0', eq: (p, R) => [
+        FO('Evenwicht in een vlak', `Σ${s('F', 'x')} = 0`),
+        UL(`Omhoog langs de helling is positief: ${s('F')} en ${s('F', 'w')} (+), ${s('F', 'G,x')} (−).`),
+        `${s('F')} + ${s('F', 'w')} − ${s('F', 'G,x')} = 0`,
+        `${s('F')} = ${s('F', 'G,x')} − ${s('F', 'w')} = ${N(R.Gx, 1)} − ${N(R.Fw, 1)} N = <b>${N(R.F, 1)} N</b>` + (R.F <= 0 ? ' (geen kracht nodig)' : '')],
+      zicht: { ontbind: true, N: true, w: true, F: true, assen: true, licht: ['F', 'Fw', 'Gx'] }, los: ['F'] },
+    { t: 'Probeer', probeer: true, eq: (p, R) => [
+        UL(`Schuif met ${s('F')}. De wrijving past zich aan, maar wordt nooit groter dan ${N(R.Fw, 1)} N.`),
+        `${s('F')} &lt; ${N(R.F, 1)} N: het blok glijdt naar beneden`,
+        `${N(R.F, 1)} N ≤ ${s('F')} ≤ ${N(R.Gx + R.Fw, 1)} N: het blok blijft liggen`,
+        `${s('F')} &gt; ${N(R.Gx + R.Fw, 1)} N: het blok schuift omhoog`],
+      zicht: { wereld: true, gewicht: true, N: true, w: true, F: true } }
+  ],
+  anim: R => R.glijdt ? 1 : 0,
+  probeer: { n: s('F'), u: 'N', d: 1, step: 0.5, max: R => Math.ceil((R.Gx + R.Fw) * 1.25), extra: v => ({ F: v }), dir: (v, R) => probeer(R, v).dir },
+  teken(sv, p, R, z, opgelost, extra) {
+    const o = { opgelost, Fw: R.Fw, Fv: R.F > 0 ? R.F : 30, pos: extra.pos || 0 };
+    if (z.anim) { o.status = R.glijdt ? 'zonder duwkracht: het blok glijdt' : 'zonder duwkracht: het blok blijft liggen'; o.statusKleur = R.glijdt ? '#b45309' : KL.acc; }
+    if (z.anim || z.wereld && !z.gewicht) { o.Fw = null; o.Fv = null; }
+    if (extra.F != null) { const t = probeer(R, extra.F); o.Fv = extra.F; o.Fw = t.Fw; o.toon = true; o.status = `${s0('F')} = ${N(extra.F, 1)} N: ${t.st}`; o.statusKleur = t.dir ? '#b45309' : KL.acc; }
+    helling(sv, p, R, z, o);
+  }
+};
+const s0 = a => a;   // platte tekst in de SVG-status
+
+OEF.C4 = {
+  code: 'C4', titel: 'persluchtcilinder', niveau: 'Analyseren', deel: '8 Evenwicht met wrijving',
+  par: [{ k: 'd', n: s('d'), min: 16, max: 63, step: 1, v: 32, u: 'mm', d: 0 },
+        { k: 'm', n: s('m'), min: 10, max: 150, step: 5, v: 60, u: 'kg', d: 0 },
+        { k: 'a', n: 'α', min: 0, max: 30, step: 1, v: 12, u: '°', d: 0 },
+        { k: 'f', n: s('f'), min: 0.05, max: 0.6, step: 0.05, v: 0.2, u: '', d: 2 }],
+  gegeven: p => `${s('d')} = ${N(p.d, 0)} mm; ${s('m')} = ${N(p.m, 0)} kg; α = ${N(p.a, 0)}°; ${s('f')} = ${N(p.f, 2)}; de cilinder duwt evenwijdig met de helling omhoog.`,
+  gevraagd: 'de minimale luchtdruk in bar.',
+  calc(p) { const R = hellingCalc(p); R.F = R.Gx + R.Fw; R.A = Math.PI * (p.d / 1000) ** 2 / 4; R.p = R.F / R.A; R.bar = R.p / 1e5; return R; },
+  stappen: [
+    { t: 'Opgave', zicht: { wereld: true } },
+    { t: 'Vrijmaken', vraag: ['Het blok moet omhoog. Welke kant op werkt de wrijving nu?', 'Naar beneden langs de helling: tegen de beweging in.'],
+      eq: () => [
+        UL(`Vier krachten op het blok:<ul><li>${s('F', 'G')}: het gewicht, verticaal naar beneden</li><li>${s('F', 'N')}: de normaalkracht, loodrecht op de helling</li><li>${s('F', 'w')}: de wrijving, langs de helling naar beneden (tegen de beweging in)</li><li>${s('F')}: de kracht van de cilinder, omhoog langs de helling</li></ul>`, 'welke krachten?'),
+        'x-as langs de helling, y-as loodrecht erop'],
+      zicht: { gewicht: true, N: true, w: true, F: true, assen: true } },
+    { t: 'Ontbinden', eq: (p, R) => [
+        FO('Gewicht', `${s('F', 'G')} = ${s('m')} · ${s('g')}`),
+        `${s('F', 'G')} = ${N(p.m, 0)} kg · 9,81 m/s² = ${N(R.FG, 1)} N`,
+        WI('rechthoekige driehoek', [`sin α = ${fr('overstaande zijde', 'schuine zijde')}`, `cos α = ${fr('aanliggende zijde', 'schuine zijde')}`]),
+        UL(`${s('F', 'G')} is de schuine zijde. ${s('F', 'G,x')} ligt tegenover α ⇒ sin. ${s('F', 'G,y')} ligt tegen α aan ⇒ cos.`),
+        FO('Gewicht op een helling', `${s('F', 'G,x')} = ${s('F', 'G')} · sin α &nbsp;&nbsp; ${s('F', 'G,y')} = ${s('F', 'G')} · cos α`),
+        `${s('F', 'G,x')} = ${N(R.FG, 1)} · sin ${N(p.a, 0)}° = ${N(R.FG, 1)} · ${N(Math.sin(p.a * DEG), 3)} N = <b>${N(R.Gx, 1)} N</b>`,
+        `${s('F', 'G,y')} = ${N(R.FG, 1)} · cos ${N(p.a, 0)}° = ${N(R.FG, 1)} · ${N(Math.cos(p.a * DEG), 3)} N = <b>${N(R.Gy, 1)} N</b>`],
+      zicht: { gewicht: true, ontbind: true, N: true, w: true, F: true, assen: true, licht: ['FG', 'Gx', 'Gy'] } },
+    { t: 'Σ<i>F</i><sub>y</sub> = 0', eq: (p, R) => [
+        FO('Evenwicht in een vlak', `Σ${s('F', 'y')} = 0`),
+        `${s('F', 'N')} − ${s('F', 'G,y')} = 0 ⇒ ${s('F', 'N')} = ${s('F', 'G,y')} = <b>${N(R.Gy, 1)} N</b>`,
+        FO('Wrijving', `${s('F', 'w')} = ${s('f')} · ${s('F', 'N')}`),
+        UL('Minimale druk: het blok staat net op het punt om omhoog te schuiven. Dan is de wrijving maximaal.'),
+        `${s('F', 'w')} = ${N(p.f, 2)} · ${N(R.Gy, 1)} N = <b>${N(R.Fw, 1)} N</b>`],
+      zicht: { ontbind: true, N: true, w: true, F: true, assen: true, licht: ['FN', 'Gy', 'Fw'] }, los: ['FN', 'Fw'] },
+    { t: 'Σ<i>F</i><sub>x</sub> = 0', eq: (p, R) => [
+        FO('Evenwicht in een vlak', `Σ${s('F', 'x')} = 0`),
+        UL(`Omhoog langs de helling is positief: ${s('F')} (+), ${s('F', 'G,x')} en ${s('F', 'w')} (−).`),
+        `${s('F')} − ${s('F', 'G,x')} − ${s('F', 'w')} = 0`,
+        `${s('F')} = ${s('F', 'G,x')} + ${s('F', 'w')} = ${N(R.Gx, 1)} + ${N(R.Fw, 1)} N = <b>${N(R.F, 1)} N</b>`],
+      zicht: { ontbind: true, N: true, w: true, F: true, assen: true, licht: ['F', 'Gx', 'Fw'] }, los: ['F'] },
+    { t: 'Druk', vraag: ['Welke oppervlakte gebruik je?', 'De zuigeroppervlakte: een cirkel met diameter d.'],
+      eq: (p, R) => [
+        FO('Druk in een cilinder', `${s('p')} = ${fr(s('F'), s('A'))} &nbsp;&nbsp; ${s('A')} = ${fr('π · ' + s('d') + '²', '4')} &nbsp;&nbsp; 1 bar = 10<sup>5</sup> Pa`),
+        UL(`Reken eerst ${s('d')} om naar meter: ${N(p.d, 0)} mm = ${sci(p.d / 1000, 1)} m.`, 'mm naar m'),
+        `${s('A')} = ${fr('π · (' + sci(p.d / 1000, 1) + ' m)²', '4')} = <b>${sci(R.A, 2)} m²</b>`,
+        UL('N gedeeld door m² geeft Pa.', 'welke eenheid?'),
+        `${s('p')} = ${fr(N(R.F, 1) + ' N', sci(R.A, 2) + ' m²')} = ${sci(R.p, 2)} Pa`,
+        UL('Van Pa naar bar: deel door 10<sup>5</sup>.', 'Pa naar bar'),
+        `${s('p')} = ${fr(sci(R.p, 2), '10<sup>5</sup>')} bar = <b>${N(R.bar, 2)} bar</b>`],
+      zicht: { wereld: true, gewicht: false, F: true, licht: ['F'] }, los: ['p'] },
+    { t: 'Probeer', probeer: true, eq: (p, R) => {
+        const lo = Math.max(0, R.Gx - R.Fw) / R.A / 1e5;
+        return [UL(`Schuif met de druk ${s('p')}. De cilinderkracht is ${s('F')} = ${s('p')} · ${s('A')}. De wrijving past zich aan, tot maximaal ${N(R.Fw, 1)} N.`)]
+          .concat(lo > 0.005 ? [`${s('p')} &lt; ${N(lo, 2)} bar: het blok glijdt naar beneden`] : [])
+          .concat([`${lo > 0.005 ? N(lo, 2) + ' bar ≤ ' : ''}${s('p')} ≤ ${N(R.bar, 2)} bar: het blok blijft liggen`, `${s('p')} &gt; ${N(R.bar, 2)} bar: het blok schuift omhoog`])
+          .concat(R.glijdt ? [`<span class="mut">Zonder druk glijdt het blok naar beneden: tan ${N(p.a, 0)}° = ${N(Math.tan(p.a * DEG), 3)} &gt; ${s('f')} = ${N(p.f, 2)}.</span>`] : []);
+      },
+      zicht: { wereld: true, gewicht: true, N: true, w: true, F: true } }
+  ],
+  probeer: { n: s('p'), u: 'bar', d: 2, step: 0.05, max: R => Math.ceil(R.bar * 1.6 * 20) / 20, extra: (v, R) => ({ p: v, F: v * 1e5 * R.A }), dir: (v, R) => probeer(R, v * 1e5 * R.A).dir },
+  teken(sv, p, R, z, opgelost, extra) {
+    const o = { opgelost, Fw: -R.Fw, Fv: R.F, cilinder: true, pos: extra.pos || 0 };
+    if (z.wereld && !z.gewicht && !z.F) { o.Fw = null; o.Fv = null; }
+    if (z.wereld && z.F && !z.gewicht) { o.Fw = null; o.toon = true; }
+    if (extra.F != null) { const t = probeer(R, extra.F); o.Fv = extra.F; o.Fw = t.Fw; o.toon = true; o.status = `p = ${N(extra.p, 2)} bar, F = ${N(extra.F, 1)} N: ${t.st}`; o.statusKleur = t.dir ? '#b45309' : KL.acc; }
+    helling(sv, p, R, z, o);
+  }
+};
+
+// ------------------------------------------------------------------ D2 as op twee lagers (3D)
+OEF.D2 = {
+  code: 'D2', titel: 'lagerreacties van een as', niveau: 'Toepassen', deel: '10 Evenwicht in de ruimte', drieD: true,
+  par: [{ k: 'F1', n: s('F', '1'), min: 0.5, max: 6, step: 0.5, v: 3, u: 'kN', d: 1 },
+        { k: 'F2', n: s('F', '2'), min: 0.5, max: 6, step: 0.5, v: 2.5, u: 'kN', d: 1 },
+        { k: 'x1', n: s('x', '1'), min: 50, max: 450, step: 25, v: 200, u: 'mm', d: 0 },
+        { k: 'x2', n: s('x', '2'), min: 50, max: 450, step: 25, v: 400, u: 'mm', d: 0 }],
+  gegeven: p => `A in x = 0, B in x = 500 mm; ${s('F', '1')} = ${N(p.F1, 1)} kN in −y op x = ${N(p.x1, 0)} mm (tandwiel); ${s('F', '2')} = ${N(p.F2, 1)} kN in −z op x = ${N(p.x2, 0)} mm (riemschijf).`,
+  gevraagd: 'de lagerreacties in A en B (componenten en totaal).',
+  calc(p) {
+    const L = 500, RBy = p.F1 * p.x1 / L, RAy = p.F1 - RBy, RBz = p.F2 * p.x2 / L, RAz = p.F2 - RBz;
+    return { L, RAy, RBy, RAz, RBz, RA: Math.hypot(RAy, RAz), RB: Math.hypot(RBy, RBz) };
+  },
+  stappen: [
+    { t: 'Opgave', zicht: { wereld: true }, cam: '3d' },
+    { t: 'Vrijmaken', vraag: ['Welke reacties geeft een groefkogellager?', `Radiale krachten: ${s('R', 'y')} en ${s('R', 'z')}. De axiale kracht verwaarloos je.`],
+      eq: () => [
+        FO('Evenwicht in de ruimte', `Σ${s('F', 'x')} = Σ${s('F', 'y')} = Σ${s('F', 'z')} = 0 &nbsp;&nbsp; Σ${s('M', 'x')} = Σ${s('M', 'y')} = Σ${s('M', 'z')} = 0`),
+        UL('Een groefkogellager neemt alleen krachten loodrecht op de as op (radiaal), in y en in z.'),
+        `Onbekenden: ${s('R', 'Ay')}, ${s('R', 'Az')}, ${s('R', 'By')}, ${s('R', 'Bz')}`],
+      zicht: { onb: true }, cam: '3d' },
+    { t: 'Splitsen', vraag: ['Hoe maak je van één 3D-probleem twee vlakke problemen?', 'Alle krachten in y samen in het xy-vlak, alle krachten in z samen in het xz-vlak.'],
+      eq: () => [
+        UL('Alle krachten staan loodrecht op de as. Je lost dus twee keer een ligger op twee steunpunten op:'),
+        `xy-vlak (vooraanzicht): ${s('F', '1')}, ${s('R', 'Ay')}, ${s('R', 'By')}`,
+        `xz-vlak (bovenaanzicht): ${s('F', '2')}, ${s('R', 'Az')}, ${s('R', 'Bz')}`],
+      zicht: { onb: true }, cam: '3d' },
+    { t: 'xy-vlak', eq: (p, R) => [
+        FO('Moment van een kracht', `${s('M')} = ${s('F')} · ${s('d')}`),
+        UL(`Arm rond A: ${s('F', '1')} op ${N(p.x1, 0)} mm, ${s('R', 'By')} op ${N(R.L, 0)} mm. ${s('R', 'Ay')} gaat door A: arm 0.`),
+        FO('Evenwicht in een vlak', `Σ${s('M', 'A')} = 0 &nbsp;&nbsp; Σ${s('F', 'y')} = 0`),
+        `${s('R', 'By')} · ${N(R.L, 0)} − ${N(p.F1, 1)} · ${N(p.x1, 0)} = 0`,
+        `${s('R', 'By')} = ${fr(N(p.F1, 1) + ' kN · ' + N(p.x1, 0) + ' mm', N(R.L, 0) + ' mm')} = <b>${N(R.RBy, 2)} kN</b> <span class="mut">(mm valt weg in de breuk)</span>`,
+        `${s('R', 'Ay')} + ${s('R', 'By')} − ${s('F', '1')} = 0 ⇒ ${s('R', 'Ay')} = ${N(p.F1, 1)} − ${N(R.RBy, 2)} kN = <b>${N(R.RAy, 2)} kN</b>`],
+      zicht: { onb: true, vlak: 'y' }, cam: 'xy', los: ['RAy', 'RBy'] },
+    { t: 'xz-vlak', eq: (p, R) => [
+        FO('Moment van een kracht', `${s('M')} = ${s('F')} · ${s('d')}`),
+        UL(`Arm rond A: ${s('F', '2')} op ${N(p.x2, 0)} mm, ${s('R', 'Bz')} op ${N(R.L, 0)} mm. ${s('R', 'Az')} gaat door A: arm 0.`),
+        FO('Evenwicht in een vlak', `Σ${s('M', 'A')} = 0 &nbsp;&nbsp; Σ${s('F', 'z')} = 0`),
+        `${s('R', 'Bz')} · ${N(R.L, 0)} − ${N(p.F2, 1)} · ${N(p.x2, 0)} = 0`,
+        `${s('R', 'Bz')} = ${fr(N(p.F2, 1) + ' kN · ' + N(p.x2, 0) + ' mm', N(R.L, 0) + ' mm')} = <b>${N(R.RBz, 2)} kN</b>`,
+        `${s('R', 'Az')} + ${s('R', 'Bz')} − ${s('F', '2')} = 0 ⇒ ${s('R', 'Az')} = ${N(p.F2, 1)} − ${N(R.RBz, 2)} kN = <b>${N(R.RAz, 2)} kN</b>`],
+      zicht: { onb: true, vlak: 'z' }, cam: 'xz', los: ['RAz', 'RBz'] },
+    { t: 'Totaal', eq: (p, R) => [
+        FO('Lagerreactie', `${s('R')} = √(${s('R', 'y')}² + ${s('R', 'z')}²)`),
+        UL(`${s('R', 'y')} en ${s('R', 'z')} staan loodrecht op elkaar: de totale lagerkracht is de schuine zijde (stelling van Pythagoras).`, 'waarom een vierkantswortel?'),
+        `${s('R', 'A')} = √(${N(R.RAy, 2)}² + ${N(R.RAz, 2)}²) kN = <b>${N(R.RA, 2)} kN</b>`,
+        `${s('R', 'B')} = √(${N(R.RBy, 2)}² + ${N(R.RBz, 2)}²) kN = <b>${N(R.RB, 2)} kN</b>`,
+        UL('Beide lagers krijgen alleen radiale krachten: twee groefkogellagers volstaan.')],
+      zicht: { onb: true, totaal: true }, cam: '3d', los: ['RA', 'RB'] }
+  ]
+};
+
+
+// ------------------------------------------------------------------ 3D-scène van D2
+function bouwD2(p) {
+  const out = [];
+  out.push(...vast(box(-0.08, 0.58, -0.2, -0.17, -0.11, 0.11, C.grond), 1));
+  for (const x of [0, 0.5]) {                                  // lagerblokken (vast)
+    out.push(...vast(box(x - 0.035, x + 0.035, -0.17, 0.065, -0.07, 0.07, C.staal)));
+  }
+  out.push(...lijf(cyl('x', [0, 0, 0], 0.022, -0.05, 0.55, C.body)));         // as
+  const x1 = p.x1 / 1000, x2 = p.x2 / 1000;
+  out.push(...lijf(cyl('x', [x1, 0, 0], 0.085, -0.012, 0.012, C.body, {}, 36)));   // tandwiel
+  for (let i = 0; i < 28; i++) {
+    const t = 2 * Math.PI * i / 28, r0 = 0.085, r1 = 0.1, w = 0.008;
+    const c = Math.cos(t), sn = Math.sin(t);
+    const q = (r, dw) => [r * c - dw * sn, r * sn + dw * c];
+    const pts = [q(r0, -w), q(r1, -w * 0.6), q(r1, w * 0.6), q(r0, w)];
+    const top = pts.map(([a, b]) => [x1 + 0.012, a, b]), bot = pts.map(([a, b]) => [x1 - 0.012, a, b]).reverse();
+    out.push(...lijf([F(top, C.body, { edge: false }), F(bot, C.body, { edge: false }),
+      F([bot[3], bot[2], top[1], top[0]], C.body, { edge: false }), F([bot[2], bot[1], top[2], top[1]], C.body, { edge: false }), F([bot[1], bot[0], top[3], top[2]], C.body, { edge: false })]));
+  }
+  out.push(...lijf(cyl('x', [x2, 0, 0], 0.08, -0.022, -0.012, C.body, {}, 36)), ...lijf(cyl('x', [x2, 0, 0], 0.066, -0.012, 0.012, C.body, {}, 36)), ...lijf(cyl('x', [x2, 0, 0], 0.08, 0.012, 0.022, C.body, {}, 36)));
+  return out;
+}
+OEF.D2.bouw3d = bouwD2;
+OEF.D2.teken3d = function (p, R, z, ok) {    // krachten en maten bovenop de scène
+  const x1 = p.x1 / 1000, x2 = p.x2 / 1000, k = 0.045;
+  const vy = z.vlak === 'z', vz = z.vlak === 'y';
+  // lasten
+  kracht3([x1, 0.1, 0], [0, -1, 0], 0.06 + k * p.F1, INK, 'F_1', N(p.F1, 1) + ' kN', true, vy);
+  kracht3([x2, 0, 0.085], [0, 0, -1], 0.06 + k * p.F2, INK, 'F_2', N(p.F2, 1) + ' kN', true, vz);
+  if (z.onb) {
+    const R3 = (pt, dir, mag, naam, id, vaag) => kracht3(pt, dir, 0.05 + k * Math.abs(mag), ACC, naam, ok(id) ? N(mag, 2) + ' kN' : '?', true, vaag);
+    if (!z.totaal) {
+      R3([0, -0.025, 0], [0, 1, 0], R.RAy, 'R_Ay', 'RAy', vy);
+      R3([0.5, -0.025, 0], [0, 1, 0], R.RBy, 'R_By', 'RBy', vy);
+      R3([0, 0, -0.025], [0, 0, 1], R.RAz, 'R_Az', 'RAz', vz);
+      R3([0.5, 0, -0.025], [0, 0, 1], R.RBz, 'R_Bz', 'RBz', vz);
+    } else {
+      for (const [x, ry, rz, n, v] of [[0, R.RAy, R.RAz, 'R_A', R.RA], [0.5, R.RBy, R.RBz, 'R_B', R.RB]]) {
+        const d = V.norm([0, ry, rz]);
+        kracht3([x, 0, 0], d, 0.05 + k * v, ACC, n, N(v, 2) + ' kN', true, false);
+      }
+    }
+  }
+  // maten onder de as
+  const yM = -0.235, zM = 0.11;
+  maat3([0, yM, zM], [x1, yM, zM], N(p.x1, 0) + ' mm');
+  maat3([x1, yM, zM], [x2, yM, zM], N(p.x2 - p.x1, 0) + ' mm');
+  maat3([x2, yM, zM], [0.5, yM, zM], N(500 - p.x2, 0) + ' mm');
+  for (const [x, t] of [[0, 'A'], [0.5, 'B']]) { const P = proj([x, 0.11, 0]); ctx.font = 'bold 15px Verdana, sans-serif'; ctx.fillStyle = INK; tekst(t, P[0] - 5, P[1] - 4); }
+};
+
+
+// ======================================================================= toestand en bediening
+const VOLG = Object.keys(OEF);
+const state = { alles: false, open: {}, oef: VOLG[0], stap: {}, p: {}, toon: {}, probeer: {}, pos: 0, vel: 0 };
+for (const k of VOLG) { state.stap[k] = 0; state.p[k] = Object.fromEntries(OEF[k].par.map(q => [q.k, q.v])); state.toon[k] = {}; }
+function opgelostTot(k) { const out = []; OEF[k].stappen.slice(0, state.stap[k] + 1).forEach(st => (st.los || []).forEach(x => out.push(x))); return out; }
+const BLOOM = { Onthouden: ['C8102E', 'F6D0D5'], Begrijpen: ['E8740C', 'FADCC2'], Toepassen: ['E0A500', 'FCEBB3'], Analyseren: ['5F9E1F', 'D9EBC8'], Evalueren: ['B5106E', 'F0CCE0'], Creëren: ['5E2B83', 'DCCDE8'] };
+function tabs() {
+  $('tabs').innerHTML = VOLG.map(k => { const o = OEF[k]; return `<button role="tab" aria-selected="${k === state.oef}" data-k="${k}">${o.uitdaging ? '★ ' : ''}${o.code} <span class="tt">${o.titel}</span></button>`; }).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.oef = b.dataset.k; state.pos = 0; state.vel = 0; bouwUI(); }));
+}
+function bouwUI() {
+  const k = state.oef, o = OEF[k], p = state.p[k];
+  tabs();
+  const [kl, tint] = BLOOM[o.niveau];
+  $('kop').innerHTML = `Oefening ${o.code}${o.uitdaging ? ' (uitdaging)' : ''} <span class="chip" style="border-color:#${kl};background:#${tint}">${o.niveau.toUpperCase()}</span> <span class="mut">theorie: deel ${o.deel}</span>`;
+  $('gg').innerHTML = `<b>Gegeven:</b> ${o.gegeven(p)}<br><b>Gevraagd:</b> ${o.gevraagd}`;
+  $('par').innerHTML = o.par.map(q => `<label><span>${q.n}</span><input type="range" id="p_${q.k}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.k]}"><output id="o_${q.k}">${N(p[q.k], q.d)} ${q.u}</output></label>`).join('');
+  o.par.forEach(q => $('p_' + q.k).addEventListener('input', e => { p[q.k] = +e.target.value; $('o_' + q.k).textContent = N(p[q.k], q.d) + ' ' + q.u; state.pos = 0; if (o.drieD) { scene = o.bouw3d(p); } stapUI(); }));
+  $('svgbox').hidden = !!o.drieD; $('d3box').hidden = !o.drieD;
+  if (o.drieD) { scene = o.bouw3d(p); fit3d(); }
+  stapUI();
+}
+function stapUI() {
+  const k = state.oef, o = OEF[k], p = state.p[k], R = o.calc(p), i = state.stap[k], st = o.stappen[i];
+  $('gg').innerHTML = `<b>Gegeven:</b> ${o.gegeven(p)}<br><b>Gevraagd:</b> ${o.gevraagd}`;
+  const af = o.par.some(q => p[q.k] !== q.v);
+  $('ander').hidden = !af;
+  $('dots').innerHTML = o.stappen.map((x, j) => `<button aria-label="stap ${j + 1}" aria-current="${j === i}" data-j="${j}">${j + 1}</button>`).join('');
+  $('dots').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.stap[k] = +b.dataset.j; state.pos = 0; stapUI(); }));
+  $('stitel').innerHTML = `Stap ${i + 1} · ${st.t}`;
+  $('vraag').hidden = !st.vraag;
+  if (st.vraag) { $('vq').innerHTML = st.vraag[0]; $('va').innerHTML = st.vraag[1]; $('va').hidden = !state.toon[k][i]; $('toon').hidden = !!state.toon[k][i]; }
+  $('eq').innerHTML = st.eq ? st.eq(p, R).map(l => l.startsWith('<div') ? l : `<div class="in">${l}</div>`).join('') : '';
+  $('eq').hidden = !st.eq;
+  const sleutel = k + i, open = state.open[sleutel] || (state.open[sleutel] = new Set());
+  $('eq').querySelectorAll('details').forEach((d, j) => {
+    d.open = state.alles || open.has(j);
+    d.addEventListener('toggle', () => { d.open ? open.add(j) : open.delete(j); });
+  });
+  $('alles').hidden = !$('eq').querySelector('details');
+  $('alles').textContent = state.alles ? 'alles dichtklikken' : 'formules en uitleg open';
+  $('vorige').disabled = i === 0; $('volgende').disabled = i === o.stappen.length - 1;
+  // proberen
+  $('prob').hidden = !(st.probeer && o.probeer);
+  if (st.probeer && o.probeer) {
+    const q = o.probeer;
+    $('prob').innerHTML = `<label><span>${q.n}</span><input type="range" id="pF" min="0" max="${q.max(R)}" step="${q.step}" value="${state.probeer[k] ?? 0}"><output id="oPF"></output></label>`;
+    $('pF').addEventListener('input', e => { state.probeer[k] = +e.target.value; probOut(); teken(); });
+    probOut();
+  }
+  if (o.drieD && st.cam) camDoel = CAMS[st.cam];
+  teken();
+}
+function probOut() {
+  const k = state.oef, q = OEF[k].probeer; $('oPF').textContent = N(state.probeer[k] ?? 0, q.d) + ' ' + q.u;
+}
+function teken() {
+  const k = state.oef, o = OEF[k];
+  if (o.drieD) return;                          // 3D tekent in de animatielus
+  const p = state.p[k], R = o.calc(p), st = o.stappen[state.stap[k]];
+  const extra = { pos: state.pos };
+  if (st.probeer && o.probeer) Object.assign(extra, o.probeer.extra(state.probeer[k] ?? 0, R));
+  o.teken($('fig'), p, R, st.zicht, opgelostTot(k), extra);
+}
+$('alles').addEventListener('click', () => { state.alles = !state.alles; state.open = {}; stapUI(); });
+$('toon').addEventListener('click', () => { state.toon[state.oef][state.stap[state.oef]] = true; stapUI(); });
+$('vorige').addEventListener('click', () => { state.stap[state.oef]--; state.pos = 0; stapUI(); });
+$('volgende').addEventListener('click', () => { state.stap[state.oef]++; state.pos = 0; stapUI(); });
+$('reset').addEventListener('click', () => { const k = state.oef; OEF[k].par.forEach(q => state.p[k][q.k] = q.v); bouwUI(); });
+$('cAnder').addEventListener('change', e => { $('par').hidden = !e.target.checked; });
+// animatie: beweging (zicht.anim of Probeer, positie in state.pos) en de camera bij 3D
+let tPrev = 0;
+function lus(t) {
+  const dt = Math.min(0.05, (t - tPrev) / 1000 || 0); tPrev = t;
+  const k = state.oef, o = OEF[k], st = o.stappen[state.stap[k]];
+  if (!o.drieD) {
+    let dir = 0;
+    const R = o.calc(state.p[k]);
+    if (st.zicht.anim && o.anim) dir = o.anim(R);
+    if (st.probeer && o.probeer) dir = o.probeer.dir(state.probeer[k] ?? 0, R);
+    if (dir) {
+      state.pos -= dir * dt * 0.12;
+      if (state.pos < -0.27 || state.pos > 0.37) state.pos = 0;        // opnieuw beginnen
+      teken();
+    }
+  } else {
+    if (camDoel) {
+      cam.yaw += (camDoel.yaw - cam.yaw) * 0.08; cam.pitch += (camDoel.pitch - cam.pitch) * 0.08; cam.zoom += (1 - cam.zoom) * 0.08;
+      if (Math.abs(camDoel.yaw - cam.yaw) + Math.abs(camDoel.pitch - cam.pitch) < 0.002) camDoel = null;
+    }
+    teken3d();
+  }
+  requestAnimationFrame(lus);
+}
+window.addEventListener('resize', () => { if (OEF[state.oef].drieD) fit3d(); teken(); });
+maakHatch();
+bouwUI();
+requestAnimationFrame(lus);
+</script>
+</body>
+</html>
